@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.19",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.19/DoleunZip-0.4.19-setup.exe?v=2cffdad0",
-    "sha256":  "2cffdad08a098896c4e89de9d93d5912f38671844e07bfc84791196bb80639e5",
-    "notes":  "0.4.19: 창 크기·위치 기억, 풀기 상태창 분리"
+    "version":  "0.4.20",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.20/DoleunZip-0.4.20-setup.exe?v=c1939816",
+    "sha256":  "c1939816822ec66acd99ec04404b96551c9a84137c4888f13f1ce7a153e97f2e",
+    "notes":  "0.4.20: 압축 블록 병렬화"
 }
