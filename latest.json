@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.17",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.17/DoleunZip-0.4.17-setup.exe?v=fd16a0af",
-    "sha256":  "fd16a0afb2a8afb64cda26ccb339cf386cd517d5b76642fdbc74f117c95ff749",
-    "notes":  "0.4.17: 메뉴·설정 글꼴 13px 통일"
+    "version":  "0.4.18",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.18/DoleunZip-0.4.18-setup.exe?v=67f0094f",
+    "sha256":  "67f0094f36e4cc2e8232c12348fa4edb54dd221e6367fc5bc7268928436f3801",
+    "notes":  "0.4.18: 폴더명으로 풀기, 진행률 창 제목 말줄임"
 }
