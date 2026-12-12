@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.18",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.18/DoleunZip-0.4.18-setup.exe?v=67f0094f",
-    "sha256":  "67f0094f36e4cc2e8232c12348fa4edb54dd221e6367fc5bc7268928436f3801",
-    "notes":  "0.4.18: 폴더명으로 풀기, 진행률 창 제목 말줄임"
+    "version":  "0.4.19",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.19/DoleunZip-0.4.19-setup.exe?v=2cffdad0",
+    "sha256":  "2cffdad08a098896c4e89de9d93d5912f38671844e07bfc84791196bb80639e5",
+    "notes":  "0.4.19: 창 크기·위치 기억, 풀기 상태창 분리"
 }
