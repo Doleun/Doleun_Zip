@@ -4,7 +4,7 @@ description: 허브 규칙 동기화 — 점검과 적용을 한 번에 (프로�
 
 !`powershell -NoProfile -ExecutionPolicy Bypass -File "..\..\Dev-Hub\scripts\hub-sync.ps1" -Apply`
 
-허브가 `..\..\Dev-Hub`에 없으면 `..\..\MainHub`로 한 번 시도한다. 둘 다 없으면 위치를 **한 번만** 묻는다.
+허브가 `..\..\Dev-Hub`에 없으면 위치를 **한 번만** 묻는다.
 
 ## 스크립트가 자동 적용한다
 - `docs/hub/RULES.md` 생성 (수정 금지 헤더)
