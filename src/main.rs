@@ -139,6 +139,18 @@ fn run_app(
         .with_inner_size(inner_size)
         .with_min_inner_size(min_size)
         .with_visible(false);
+    if mode == LaunchMode::Normal {
+        let saved = settings::Settings::load();
+        if let Some([width, height]) = saved.window_size {
+            viewport = viewport.with_inner_size([
+                width.clamp(400.0, 10000.0),
+                height.clamp(300.0, 10000.0),
+            ]);
+        }
+        if let Some([x, y]) = saved.window_position {
+            viewport = viewport.with_position([x.clamp(-20000.0, 20000.0), y.clamp(-20000.0, 20000.0)]);
+        }
+    }
     if compact {
         viewport = viewport.with_resizable(false);
     }

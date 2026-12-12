@@ -20,6 +20,8 @@ pub struct Settings {
     pub zip_association: bool,
     pub update_check: bool,
     pub last_update_check: u64,
+    pub window_size: Option<[f32; 2]>,
+    pub window_position: Option<[f32; 2]>,
 }
 
 impl Default for Settings {
@@ -31,6 +33,8 @@ impl Default for Settings {
             zip_association: true,
             update_check: true,
             last_update_check: 0,
+            window_size: None,
+            window_position: None,
         }
     }
 }

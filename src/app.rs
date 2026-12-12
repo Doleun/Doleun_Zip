@@ -121,6 +121,7 @@ pub struct App {
     viewer_focus: bool,
     update: update::UpdateController,
     instance_rx: Option<Receiver<instance::Command>>,
+    window_pending: Option<([f32; 2], [f32; 2], Instant)>,
     delete_confirm: bool,
 }
 
@@ -207,7 +208,7 @@ impl App {
             viewer_focus: false,
             update: update::UpdateController::default(),
             instance_rx,
-
+            window_pending: None,
             delete_confirm: false,
         };
 
@@ -2267,6 +2268,59 @@ impl App {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
+
+    /// 메인 창 크기·위치를 0.4초 동안 그대로일 때 저장한다.
+    fn track_window(&mut self, ctx: &egui::Context) {
+        let (inner_rect, outer_rect, closing) = ctx.input(|input| {
+            let viewport = input.viewport();
+            (
+                viewport.inner_rect,
+                viewport.outer_rect,
+                viewport.close_requested(),
+            )
+        });
+        let (Some(inner), Some(outer)) = (inner_rect, outer_rect) else {
+            return;
+        };
+        if inner.width() < 200.0 || inner.height() < 150.0 {
+            return;
+        }
+
+        let size = [inner.width().round(), inner.height().round()];
+        let position = [outer.min.x.round(), outer.min.y.round()];
+        if self.settings.window_size == Some(size)
+            && self.settings.window_position == Some(position)
+        {
+            self.window_pending = None;
+            return;
+        }
+
+        let pending = match &self.window_pending {
+            Some((pending_size, pending_position, since))
+                if *pending_size == size && *pending_position == position =>
+            {
+                Some(since.elapsed())
+            }
+            _ => None,
+        };
+
+        match pending {
+            Some(elapsed) => {
+                if closing || elapsed >= Duration::from_millis(400) {
+                    self.settings.window_size = Some(size);
+                    self.settings.window_position = Some(position);
+                    self.settings.save();
+                    self.window_pending = None;
+                } else {
+                    ctx.request_repaint_after(Duration::from_millis(200));
+                }
+            }
+            None => {
+                self.window_pending = Some((size, position, Instant::now()));
+                ctx.request_repaint_after(Duration::from_millis(500));
+            }
+        }
+    }
 }
 
 impl eframe::App for App {
@@ -2282,6 +2336,7 @@ impl eframe::App for App {
             self.compact_ui(ui, &ctx);
             return;
         }
+        self.track_window(&ctx);
         self.update.poll();
         if self.update.take_retry() {
             self.update.retry_check(&ctx);
