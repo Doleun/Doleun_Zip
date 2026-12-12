@@ -5,6 +5,10 @@ use winreg::enums::HKEY_CURRENT_USER;
 
 const ZIP_VERB: &str = r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract";
 const SEVENZ_VERB: &str = r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.Extract";
+const ZIP_FOLDER_VERB: &str =
+    r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.ExtractFolder";
+const SEVENZ_FOLDER_VERB: &str =
+    r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.ExtractFolder";
 const COMPRESS_VERB: &str = r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.Compress";
 const COMPRESS_NOW_VERB: &str =
     r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.CompressNow";
@@ -17,8 +21,10 @@ const ZIP_APP: &str = r"Software\Classes\Applications\doleunzip.exe";
 
 pub fn register_all(exe: &Path) -> Result<(), String> {
     let _ = unregister_key(COMPRESS_NOW_LEGACY);
-    register_extract(ZIP_VERB, exe)?;
-    register_extract(SEVENZ_VERB, exe)?;
+    register_extract(ZIP_VERB, exe, "여기에 풀기")?;
+    register_extract(SEVENZ_VERB, exe, "여기에 풀기")?;
+    register_extract(ZIP_FOLDER_VERB, exe, "폴더명으로 풀기")?;
+    register_extract(SEVENZ_FOLDER_VERB, exe, "폴더명으로 풀기")?;
     register_compress(exe)?;
     register_compress_now(exe)
 }
@@ -26,6 +32,8 @@ pub fn register_all(exe: &Path) -> Result<(), String> {
 pub fn unregister_all() -> Result<(), String> {
     unregister_key(ZIP_VERB)?;
     unregister_key(SEVENZ_VERB)?;
+    unregister_key(ZIP_FOLDER_VERB)?;
+    unregister_key(SEVENZ_FOLDER_VERB)?;
     unregister_key(COMPRESS_VERB)?;
     unregister_key(COMPRESS_NOW_VERB)?;
     unregister_key(COMPRESS_NOW_LEGACY)
@@ -127,13 +135,13 @@ pub fn is_zip_associated() -> bool {
         .is_ok()
 }
 
-fn register_extract(key_path: &str, exe: &Path) -> Result<(), String> {
+fn register_extract(key_path: &str, exe: &Path, label: &str) -> Result<(), String> {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let (key, _) = hkcu
         .create_subkey(key_path)
         .map_err(|error| format!("우클릭 메뉴 키를 만들지 못했습니다: {error}"))?;
 
-    key.set_value("MUIVerb", &"여기에 풀기")
+    key.set_value("MUIVerb", &label)
         .map_err(|error| format!("우클릭 메뉴 이름을 쓰지 못했습니다: {error}"))?;
     key.set_value("Icon", &exe.to_string_lossy().to_string())
         .map_err(|error| format!("우클릭 메뉴 아이콘을 쓰지 못했습니다: {error}"))?;
