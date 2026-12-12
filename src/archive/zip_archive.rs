@@ -7,6 +7,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use chrono::{Datelike, Timelike};
+use crc32fast::Hasher as CrcHasher;
+use flate2::{Compress, Compression, FlushCompress};
+
 use super::model::Entry;
 use super::path_guard::safe_relative_path;
 
@@ -421,6 +425,9 @@ fn create_inner(
 
     let split_writer = SplitWriter::new(destination, options.split_mb)
         .map_err(|error| format!("ZIP 파일을 만들지 못했습니다: {error}"))?;
+    if parallel_eligible(&inputs, options) {
+        return write_parallel(&inputs, split_writer, options, cancel, tx, total);
+    }
     let mut writer = zip::ZipWriter::new_stream(split_writer);
     let password = options
         .password
@@ -532,6 +539,372 @@ fn create_inner(
         .map_err(|error| format!("ZIP 파일을 저장하지 못했습니다: {error}"))?;
     let _ = tx.send(Event::Progress(100));
     Ok(())
+}
+
+const PARALLEL_CHUNK: usize = 8 * 1024 * 1024;
+const PARALLEL_TOTAL_LIMIT: u64 = 3_800_000_000;
+
+/// 비밀번호·ZIP64가 필요 없는 일반 ZIP은 블록 병렬로 압축한다.
+fn parallel_eligible(inputs: &[InputEntry], options: &CompressOptions) -> bool {
+    if options
+        .password
+        .as_deref()
+        .is_some_and(|value| !value.is_empty())
+    {
+        return false;
+    }
+    if inputs.len() >= 65_000 {
+        return false;
+    }
+
+    let mut total = 0u64;
+    for input in inputs {
+        if input.size >= 4 * 1024 * 1024 * 1024 {
+            return false;
+        }
+        total = total.saturating_add(input.size);
+    }
+    total < PARALLEL_TOTAL_LIMIT
+}
+
+struct CountingWriter<W: Write> {
+    inner: W,
+    position: u64,
+}
+
+impl<W: Write> Write for CountingWriter<W> {
+    fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        let written = self.inner.write(buffer)?;
+        self.position += written as u64;
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+struct CentralEntry {
+    name: Vec<u8>,
+    flags: u16,
+    method: u16,
+    time: u16,
+    date: u16,
+    crc: u32,
+    compressed: u32,
+    uncompressed: u32,
+    offset: u32,
+    external: u32,
+}
+
+fn write_parallel(
+    inputs: &[InputEntry],
+    sink: SplitWriter,
+    options: &CompressOptions,
+    cancel: &AtomicBool,
+    tx: &mpsc::Sender<Event>,
+    total: u64,
+) -> Result<(), String> {
+    let mut out = CountingWriter {
+        inner: sink,
+        position: 0,
+    };
+    let workers = thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(4)
+        .clamp(2, 12);
+    let level = match options.level {
+        CompressionLevel::Store => 0,
+        CompressionLevel::Normal => 5,
+        CompressionLevel::Max => 9,
+    };
+    let mut central = Vec::with_capacity(inputs.len());
+    let mut processed = 0u64;
+    let mut last_percent = 0u8;
+
+    for input in inputs {
+        if cancel.load(Ordering::SeqCst) {
+            return Err("취소됨".to_string());
+        }
+
+        let display_name = input.name.trim_end_matches('/').to_string();
+        let _ = tx.send(Event::Entry(display_name));
+
+        let metadata = fs::metadata(&input.source).ok();
+        let (time, date) = metadata.as_ref().and_then(dos_datetime).unwrap_or((0, 0x21));
+        let name = input.name.as_bytes().to_vec();
+        let utf8 = name.iter().any(|byte| *byte >= 0x80);
+        let method: u16 = if input.is_dir || level == 0 { 0 } else { 8 };
+        let offset = out.position as u32;
+
+        let mut flags = if utf8 { 0x0800u16 } else { 0 };
+        if !input.is_dir {
+            flags |= 0x0008;
+        }
+        write_local_header(&mut out, &name, flags, method, time, date)?;
+
+        if input.is_dir {
+            central.push(CentralEntry {
+                name,
+                flags,
+                method,
+                time,
+                date,
+                crc: 0,
+                compressed: 0,
+                uncompressed: 0,
+                offset,
+                external: 0x10,
+            });
+            let _ = tx.send(Event::EntryProgress(100));
+            continue;
+        }
+
+        let mut source = fs::File::open(&input.source)
+            .map_err(|error| format!("파일을 열지 못했습니다: {error}"))?;
+        let mut hasher = CrcHasher::new();
+        let mut entry_processed = 0u64;
+        let mut entry_percent_last = 0u8;
+        let mut batch: Vec<Vec<u8>> = Vec::with_capacity(workers);
+
+        loop {
+            if cancel.load(Ordering::SeqCst) {
+                return Err("취소됨".to_string());
+            }
+
+            let mut chunk = vec![0u8; PARALLEL_CHUNK];
+            let mut filled = 0usize;
+            while filled < chunk.len() {
+                let read = source
+                    .read(&mut chunk[filled..])
+                    .map_err(|error| format!("파일을 읽지 못했습니다: {error}"))?;
+                if read == 0 {
+                    break;
+                }
+                filled += read;
+            }
+            if filled == 0 {
+                break;
+            }
+            chunk.truncate(filled);
+            hasher.update(&chunk);
+            entry_processed += filled as u64;
+            processed += filled as u64;
+
+            if total > 0 {
+                let percent = ((processed.saturating_mul(100) / total).min(100)) as u8;
+                if percent != last_percent {
+                    last_percent = percent;
+                    let _ = tx.send(Event::Progress(percent));
+                }
+            }
+            let entry_percent = if input.size == 0 {
+                100
+            } else {
+                ((entry_processed.saturating_mul(100) / input.size).min(100)) as u8
+            };
+            if entry_percent != entry_percent_last {
+                entry_percent_last = entry_percent;
+                let _ = tx.send(Event::EntryProgress(entry_percent));
+            }
+
+            batch.push(chunk);
+            if batch.len() >= workers {
+                flush_chunks(&mut out, &mut batch, level, cancel)?;
+            }
+        }
+
+        flush_chunks(&mut out, &mut batch, level, cancel)?;
+        if method == 8 {
+            out.write_all(&[0x03, 0x00])
+                .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
+        }
+
+        let crc = hasher.finalize();
+        let compressed =
+            (out.position - u64::from(offset) - local_header_size(&name) as u64) as u32;
+        let uncompressed = entry_processed as u32;
+        let mut descriptor = Vec::with_capacity(16);
+        descriptor.extend_from_slice(&0x08074b50u32.to_le_bytes());
+        descriptor.extend_from_slice(&crc.to_le_bytes());
+        descriptor.extend_from_slice(&compressed.to_le_bytes());
+        descriptor.extend_from_slice(&uncompressed.to_le_bytes());
+        out.write_all(&descriptor)
+            .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
+
+        central.push(CentralEntry {
+            name,
+            flags,
+            method,
+            time,
+            date,
+            crc,
+            compressed,
+            uncompressed,
+            offset,
+            external: 0x20,
+        });
+        let _ = tx.send(Event::EntryProgress(100));
+    }
+
+    let central_offset = out.position as u32;
+    for entry in &central {
+        write_central_entry(&mut out, entry)?;
+    }
+    let central_size = out.position as u32 - central_offset;
+    let mut end = Vec::with_capacity(22);
+    end.extend_from_slice(&0x06054b50u32.to_le_bytes());
+    end.extend_from_slice(&0u16.to_le_bytes());
+    end.extend_from_slice(&0u16.to_le_bytes());
+    end.extend_from_slice(&(central.len() as u16).to_le_bytes());
+    end.extend_from_slice(&(central.len() as u16).to_le_bytes());
+    end.extend_from_slice(&central_size.to_le_bytes());
+    end.extend_from_slice(&central_offset.to_le_bytes());
+    end.extend_from_slice(&0u16.to_le_bytes());
+    out.write_all(&end)
+        .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
+    out.flush()
+        .map_err(|error| format!("ZIP 파일을 저장하지 못했습니다: {error}"))?;
+
+    let _ = tx.send(Event::Progress(100));
+    Ok(())
+}
+
+fn local_header_size(name: &[u8]) -> usize {
+    30 + name.len()
+}
+
+fn write_local_header<W: Write>(
+    out: &mut W,
+    name: &[u8],
+    flags: u16,
+    method: u16,
+    time: u16,
+    date: u16,
+) -> Result<(), String> {
+    let mut header = Vec::with_capacity(30 + name.len());
+    header.extend_from_slice(&0x04034b50u32.to_le_bytes());
+    header.extend_from_slice(&20u16.to_le_bytes());
+    header.extend_from_slice(&flags.to_le_bytes());
+    header.extend_from_slice(&method.to_le_bytes());
+    header.extend_from_slice(&time.to_le_bytes());
+    header.extend_from_slice(&date.to_le_bytes());
+    header.extend_from_slice(&0u32.to_le_bytes());
+    header.extend_from_slice(&0u32.to_le_bytes());
+    header.extend_from_slice(&0u32.to_le_bytes());
+    header.extend_from_slice(&(name.len() as u16).to_le_bytes());
+    header.extend_from_slice(&0u16.to_le_bytes());
+    header.extend_from_slice(name);
+    out.write_all(&header)
+        .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))
+}
+
+fn write_central_entry<W: Write>(out: &mut W, entry: &CentralEntry) -> Result<(), String> {
+    let mut header = Vec::with_capacity(46 + entry.name.len());
+    header.extend_from_slice(&0x02014b50u32.to_le_bytes());
+    header.extend_from_slice(&20u16.to_le_bytes());
+    header.extend_from_slice(&20u16.to_le_bytes());
+    header.extend_from_slice(&entry.flags.to_le_bytes());
+    header.extend_from_slice(&entry.method.to_le_bytes());
+    header.extend_from_slice(&entry.time.to_le_bytes());
+    header.extend_from_slice(&entry.date.to_le_bytes());
+    header.extend_from_slice(&entry.crc.to_le_bytes());
+    header.extend_from_slice(&entry.compressed.to_le_bytes());
+    header.extend_from_slice(&entry.uncompressed.to_le_bytes());
+    header.extend_from_slice(&(entry.name.len() as u16).to_le_bytes());
+    header.extend_from_slice(&0u16.to_le_bytes());
+    header.extend_from_slice(&0u16.to_le_bytes());
+    header.extend_from_slice(&0u16.to_le_bytes());
+    header.extend_from_slice(&0u16.to_le_bytes());
+    header.extend_from_slice(&entry.external.to_le_bytes());
+    header.extend_from_slice(&entry.offset.to_le_bytes());
+    header.extend_from_slice(&entry.name);
+    out.write_all(&header)
+        .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))
+}
+
+fn flush_chunks<W: Write>(
+    out: &mut CountingWriter<W>,
+    batch: &mut Vec<Vec<u8>>,
+    level: u32,
+    cancel: &AtomicBool,
+) -> Result<(), String> {
+    if batch.is_empty() {
+        return Ok(());
+    }
+
+    if level == 0 {
+        for chunk in batch.iter() {
+            out.write_all(chunk)
+                .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
+        }
+        batch.clear();
+        return Ok(());
+    }
+
+    let mut compressed: Vec<Vec<u8>> = batch.iter().map(|_| Vec::new()).collect();
+    thread::scope(|scope| {
+        for (slot, chunk) in compressed.iter_mut().zip(batch.iter()) {
+            scope.spawn(move || {
+                *slot = deflate_chunk(chunk, level);
+            });
+        }
+    });
+    if cancel.load(Ordering::SeqCst) {
+        return Err("취소됨".to_string());
+    }
+
+    for chunk in &compressed {
+        out.write_all(chunk)
+            .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
+    }
+    batch.clear();
+    Ok(())
+}
+
+fn deflate_chunk(input: &[u8], level: u32) -> Vec<u8> {
+    let mut compressor = Compress::new(Compression::new(level), false);
+    let mut output = Vec::with_capacity(input.len() / 2 + 64);
+    let mut buffer = [0u8; 32 * 1024];
+    let mut consumed_total = 0usize;
+
+    loop {
+        let before_in = compressor.total_in();
+        let before_out = compressor.total_out();
+        let status = compressor
+            .compress(&input[consumed_total..], &mut buffer, FlushCompress::Sync)
+            .expect("deflate");
+        let consumed = (compressor.total_in() - before_in) as usize;
+        let produced = (compressor.total_out() - before_out) as usize;
+        consumed_total += consumed;
+        output.extend_from_slice(&buffer[..produced]);
+
+        if consumed_total >= input.len() && produced == 0 {
+            break;
+        }
+        if status == flate2::Status::BufError && produced == 0 && consumed == 0 {
+            break;
+        }
+    }
+
+    output
+}
+
+fn dos_datetime(metadata: &fs::Metadata) -> Option<(u16, u16)> {
+    let modified = metadata.modified().ok()?;
+    let local: chrono::DateTime<chrono::Local> = modified.into();
+    let naive = local.naive_local();
+    let year = naive.year();
+    if !(1980..=2107).contains(&year) {
+        return None;
+    }
+    let date = (((year - 1980) as u16) << 9)
+        | ((naive.month() as u16) << 5)
+        | (naive.day() as u16);
+    let time = ((naive.hour() as u16) << 11)
+        | ((naive.minute() as u16) << 5)
+        | ((naive.second() as u16) / 2);
+    Some((time, date))
 }
 
 fn collect_inputs(paths: &[PathBuf], base: &Path) -> Result<Vec<InputEntry>, String> {
@@ -1060,6 +1433,54 @@ mod tests {
         let wrong_out = base.join("wrong");
         let task = start_extract(first_part, wrong_out, None, Some("wrong".to_string()));
         assert!(wait_for(&task).is_err());
+
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn parallel_compress_matches_source() {
+        let base = temp_dir();
+        fs::create_dir_all(base.join("sub")).unwrap();
+        let mut data = vec![0u8; 20 * 1024 * 1024];
+        let mut state: u64 = 0x1234_5678_9abc_def0;
+        for byte in &mut data {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            *byte = (state >> 33) as u8;
+        }
+        fs::write(base.join("big.bin"), &data).unwrap();
+        fs::write(base.join("empty.bin"), b"").unwrap();
+        fs::write(base.join("sub").join("small.txt"), b"hello").unwrap();
+
+        let dest = base.join("out.zip");
+        let task = start_compress(
+            vec![base.clone()],
+            dest.clone(),
+            CompressOptions {
+                password: None,
+                split_mb: None,
+                level: CompressionLevel::Normal,
+            },
+        );
+        wait_for(&task).expect("compress");
+
+        let file = fs::File::open(&dest).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let mut names = Vec::new();
+        for index in 0..archive.len() {
+            let entry = archive.by_index(index).unwrap();
+            names.push(entry.name().unwrap().to_string());
+        }
+        let name = names
+            .into_iter()
+            .find(|name| name.ends_with("big.bin"))
+            .expect("big.bin entry");
+        let mut entry = archive.by_name(&name).unwrap();
+        let mut restored = Vec::new();
+        entry.read_to_end(&mut restored).unwrap();
+        assert_eq!(restored.len(), data.len());
+        assert_eq!(restored, data);
 
         fs::remove_dir_all(base).unwrap();
     }

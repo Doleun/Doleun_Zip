@@ -927,10 +927,12 @@ name = "doleunzip"
 version = "0.4.19"
 dependencies = [
  "chrono",
+ "crc32fast",
  "eframe",
  "egui",
  "egui_extras",
  "encoding_rs",
+ "flate2",
  "image",
  "interprocess",
  "raw-window-handle",
