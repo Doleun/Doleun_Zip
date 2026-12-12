@@ -2195,11 +2195,13 @@ impl App {
         if let Some((verb, target, overall, entry, elapsed, total, entry_name)) = task_info {
             ui.horizontal(|ui| {
                 ui.label(theme::strong(&format!("{verb} 중"), 15.0));
-                ui.label(
+                let label = egui::Label::new(
                     egui::RichText::new(&target)
                         .font(theme::regular(14.0))
                         .color(theme::text()),
-                );
+                )
+                .truncate();
+                ui.add(label).on_hover_text(&target);
             });
             ui.add_space(10.0);
             progress_rows(ui, overall, entry, elapsed, total);
