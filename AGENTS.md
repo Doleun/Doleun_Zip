@@ -48,7 +48,7 @@ ZIP을 열고 풀며, 탐색기 우클릭 **"여기에 풀기"** 로 바로 푸�
 6. `cargo test` → **27 passed** 확인 (+ ZIP64 수동 1개)
 7. `cargo run`으로 창이 뜨는지 확인한다.
 8. OpenCode로 폴더를 열고 `STATUS.md` → `PLAN.md` §7 → `BACKLOG.md` "지금" 순서로 읽는다.
-9. 허브 저장소는 `D:\Development\MainHub`(프로젝트의 형제)에 두고 `/hub-sync`를 실행한다. 경로가 다르면 먼저 확인한다.
+9. 허브 저장소는 `..\..\Dev-Hub`(프로젝트의 형제)에 두고 `/hub-sync`를 실행한다. 경로가 다르면 먼저 확인한다.
 
 ## 이 프로젝트에서 지킬 것
 

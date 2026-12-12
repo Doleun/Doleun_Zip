@@ -100,7 +100,7 @@ M1~M7를 끝내고 **M8(폴더 트리·자연 정렬·메뉴 바·행 간격)** 
 - 시작 파일: `STATUS.md` → `PLAN.md` §7 → `BACKLOG.md` "지금"
 - 테스트 격리: `DOLEUNZIP_SETTINGS_DIR`(설정 폴더), `DOLEUNZIP_UPDATE_URL`(업데이트 주소)
 - 디버그 UI 훅은 제거됨. 화면 캡처 검증에는 입력 제어 승인이 필요하다.
-- 허브: `D:\Development\MainHub` v0.10.31
+- 허브: `D:\Development\Dev-Hub` v1.2.3
 
 ---
 
