@@ -13,6 +13,7 @@ use crate::archive::{self, CompressOptions, CompressionLevel, Event, ZipTask};
 use crate::util::unique_zip_destination;
 
 const COALESCE_SOCKET: &str = "doleunzip-compress-now-v1";
+const EXTRACT_SOCKET: &str = "doleunzip-extract-v1";
 const COALESCE_QUIET: Duration = Duration::from_millis(600);
 const COALESCE_MAX: Duration = Duration::from_secs(8);
 const COALESCE_RETRY: Duration = Duration::from_millis(25);
@@ -31,6 +32,16 @@ pub fn compress_now(paths: Vec<PathBuf>) -> Result<usize, String> {
     }
 }
 
+/// 우클릭 "여기에 풀기"도 여러 프로세스가 보낸 경로를 모아 하나의 상태창에서 순서대로 푼다.
+pub fn collect_extract_paths(paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String> {
+    let paths = dedupe_existing(paths);
+    if paths.is_empty() {
+        return Err("풀 압축 파일을 찾지 못했습니다.".to_string());
+    }
+
+    coalesce(EXTRACT_SOCKET, paths)
+}
+
 /// 여러 프로세스가 보낸 경로를 모은다. 이미 다른 프로세스가 모으는 중이면 `None`.
 pub fn collect_paths(paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String> {
     let paths = dedupe_existing(paths);
@@ -38,13 +49,13 @@ pub fn collect_paths(paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String
         return Err("압축할 항목을 찾지 못했습니다.".to_string());
     }
 
-    coalesce(paths)
+    coalesce(COALESCE_SOCKET, paths)
 }
 
 /// 탐색기는 다중 선택 시 파일마다 프로세스를 하나씩 띄운다.
 /// 먼저 뜬 프로세스가 잠깐 기다리며 나머지 경로를 모아 하나의 ZIP으로 묶는다.
-fn coalesce(paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String> {
-    let name = COALESCE_SOCKET
+fn coalesce(socket: &str, paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String> {
+    let name = socket
         .to_ns_name::<GenericNamespaced>()
         .map_err(|error| format!("압축 모음 소켓 이름을 만들지 못했습니다: {error}"))?;
 

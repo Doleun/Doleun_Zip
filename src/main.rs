@@ -66,15 +66,29 @@ fn main() -> eframe::Result {
         };
     }
 
+    if first.as_deref() == Some(std::ffi::OsStr::new("--extract")) {
+        let paths = args
+            .map(PathBuf::from)
+            .filter(|path| path.is_file())
+            .collect::<Vec<_>>();
+        return match headless::collect_extract_paths(paths) {
+            Ok(Some(paths)) => run_app(
+                LaunchMode::Extract,
+                None,
+                paths,
+                Vec::new(),
+                Vec::new(),
+                None,
+            ),
+            Ok(None) => Ok(()),
+            Err(error) => {
+                show_error(error);
+                Ok(())
+            }
+        };
+    }
+
     let (initial, extract_paths, compress_paths, mode) = match first {
-        Some(flag) if flag == std::ffi::OsStr::new("--extract") => (
-            None,
-            args.map(PathBuf::from)
-                .filter(|path| path.is_file())
-                .collect::<Vec<_>>(),
-            Vec::new(),
-            LaunchMode::Extract,
-        ),
         Some(flag) if flag == std::ffi::OsStr::new("--compress") => (
             None,
             Vec::new(),
