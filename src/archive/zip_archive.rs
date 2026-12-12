@@ -541,7 +541,7 @@ fn create_inner(
     Ok(())
 }
 
-const PARALLEL_CHUNK: usize = 8 * 1024 * 1024;
+const PARALLEL_CHUNK: usize = 4 * 1024 * 1024;
 const PARALLEL_TOTAL_LIMIT: u64 = 3_800_000_000;
 
 /// 비밀번호·ZIP64가 필요 없는 일반 ZIP은 블록 병렬로 압축한다.
@@ -612,7 +612,7 @@ fn write_parallel(
     let workers = thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(4)
-        .clamp(2, 12);
+        .clamp(2, 16);
     let level = match options.level {
         CompressionLevel::Store => 0,
         CompressionLevel::Normal => 5,
