@@ -108,6 +108,7 @@ pub struct App {
     compact_done: bool,
     close_at: Option<Instant>,
     centered: bool,
+    window_title: String,
     mode: LaunchMode,
     status: String,
     error: Option<String>,
@@ -200,6 +201,7 @@ impl App {
             compact_done: false,
             close_at: None,
             centered: false,
+            window_title: String::new(),
             mode,
             status: String::new(),
             error,
@@ -1097,122 +1099,191 @@ impl App {
         let mut root_clicked = false;
         let mut refresh_clicked = false;
 
-        egui::Panel::top("menu")
-            .exact_size(34.0)
+        let extract_enabled = self.task.is_none()
+            && self.archive.is_some()
+            && (self.selected.is_some()
+                || !self.selected_files.is_empty()
+                || self.selected_folder.is_some());
+        let edit_enabled = self.task.is_none()
+            && self.archive.is_some()
+            && (!self.selected_files.is_empty() || self.selected.is_some());
+        let rename_enabled = edit_enabled && self.selected_files.len() == 1;
+
+        egui::Panel::top("toolbar")
+            .exact_size(44.0)
             .frame(
                 egui::Frame::new()
                     .fill(theme::bg())
-                    .inner_margin(egui::Margin::symmetric(10, 4)),
+                    .inner_margin(egui::Margin::symmetric(12, 6)),
             )
             .show(ui, |ui| {
-                ui.style_mut()
-                    .text_styles
-                    .insert(egui::TextStyle::Button, theme::regular(theme::MENU));
-                ui.spacing_mut().button_padding = egui::vec2(10.0, 3.0);
-                ui.spacing_mut().interact_size.y = 24.0;
-                egui::MenuBar::new().ui(ui, |ui| {
-                    ui.menu_button(
-                        egui::RichText::new("파일").font(theme::regular(theme::MENU)),
-                        |ui| {
-                        menu_style(ui);
-                        if ui
-                            .add_enabled(self.task.is_none(), egui::Button::new(egui::RichText::new("열기...").font(theme::regular(theme::MENU))))
-                            .clicked()
-                        {
-                            open_clicked = true;
-                        }
-                        ui.separator();
-                        if ui
-                            .add_enabled(
-                                self.task.is_none()
-                                    && self.archive.is_some()
-                                    && (self.selected.is_some()
-                                        || !self.selected_files.is_empty()
-                                        || self.selected_folder.is_some()),
-                                egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
-                            )
-                            .clicked()
-                        {
-                            extract_clicked = true;
-                        }
-                        if ui
-                            .add_enabled(
-                                self.task.is_none() && self.archive.is_some(),
-                                egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(theme::MENU))),
-                            )
-                            .clicked()
-                        {
-                            extract_all_clicked = true;
-                        }
-                        ui.separator();
-                        if ui.button(egui::RichText::new("설정...").font(theme::regular(theme::MENU))).clicked() {
-                            settings_clicked = true;
-                        }
-                        if ui.button(egui::RichText::new("종료").font(theme::regular(theme::MENU))).clicked() {
-                            quit_clicked = true;
-                        }
-                    });
+                ui.horizontal_centered(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    ui.style_mut()
+                        .text_styles
+                        .insert(egui::TextStyle::Button, theme::regular(theme::MENU));
+                    ui.spacing_mut().button_padding = egui::vec2(10.0, 4.0);
+                    ui.spacing_mut().interact_size.y = 32.0;
 
                     ui.menu_button(
-                        egui::RichText::new("편집").font(theme::regular(theme::MENU)),
+                        egui::RichText::new("☰").font(theme::regular(theme::H2)),
                         |ui| {
-                        menu_style(ui);
-                        let edit_enabled = self.task.is_none()
-                            && self.archive.is_some()
-                            && (!self.selected_files.is_empty() || self.selected.is_some());
-                        let rename_enabled = edit_enabled && self.selected_files.len() == 1;
-                        if ui
-                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(theme::MENU))))
-                            .clicked()
-                        {
-                            delete_clicked = true;
-                        }
-                        if ui
-                            .add_enabled(rename_enabled, egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(theme::MENU))))
-                            .clicked()
-                        {
-                            rename_clicked = true;
-                        }
-                    });
-
-                    ui.menu_button(
-                        egui::RichText::new("보기").font(theme::regular(theme::MENU)),
-                        |ui| {
-                        menu_style(ui);
-                        if ui
-                            .add_enabled(
-                                self.archive.is_some() && !self.current_folder.is_empty(),
-                                egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(theme::MENU))),
-                            )
-                            .clicked()
-                        {
-                            up_clicked = true;
-                        }
-                        if ui
-                            .add_enabled(
-                                self.archive.is_some() && !self.current_folder.is_empty(),
-                                egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(theme::MENU))),
-                            )
-                            .clicked()
-                        {
-                            root_clicked = true;
-                        }
-                        if ui
-                            .add_enabled(self.archive.is_some(), egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(theme::MENU))))
-                            .clicked()
-                        {
-                            refresh_clicked = true;
-                        }
-                    });
-
-                    ui.menu_button(
-                        egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
-                        |ui| {
-                        menu_style(ui);
-                        if ui.button(egui::RichText::new("정보").font(theme::regular(theme::MENU))).clicked() {
-                            info_clicked = true;
-                        }
-                    });
+                            menu_style(ui);
+                            ui.menu_button(
+                                egui::RichText::new("파일").font(theme::regular(theme::MENU)),
+                                |ui| {
+                                    menu_style(ui);
+                                    if ui
+                                        .add_enabled(
+                                            self.task.is_none(),
+                                            egui::Button::new(egui::RichText::new("열기...").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        open_clicked = true;
+                                    }
+                                    ui.separator();
+                                    if ui
+                                        .add_enabled(
+                                            extract_enabled,
+                                            egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        extract_clicked = true;
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            self.task.is_none() && self.archive.is_some(),
+                                            egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        extract_all_clicked = true;
+                                    }
+                                    ui.separator();
+                                    if ui
+                                        .button(egui::RichText::new("설정...").font(theme::regular(theme::MENU)))
+                                        .clicked()
+                                    {
+                                        settings_clicked = true;
+                                    }
+                                    if ui
+                                        .button(egui::RichText::new("종료").font(theme::regular(theme::MENU)))
+                                        .clicked()
+                                    {
+                                        quit_clicked = true;
+                                    }
+                                },
+                            );
+                            ui.menu_button(
+                                egui::RichText::new("편집").font(theme::regular(theme::MENU)),
+                                |ui| {
+                                    menu_style(ui);
+                                    if ui
+                                        .add_enabled(
+                                            edit_enabled,
+                                            egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        delete_clicked = true;
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            rename_enabled,
+                                            egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        rename_clicked = true;
+                                    }
+                                },
+                            );
+                            ui.menu_button(
+                                egui::RichText::new("보기").font(theme::regular(theme::MENU)),
+                                |ui| {
+                                    menu_style(ui);
+                                    if ui
+                                        .add_enabled(
+                                            self.archive.is_some() && !self.current_folder.is_empty(),
+                                            egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        up_clicked = true;
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            self.archive.is_some() && !self.current_folder.is_empty(),
+                                            egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        root_clicked = true;
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            self.archive.is_some(),
+                                            egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(theme::MENU))),
+                                        )
+                                        .clicked()
+                                    {
+                                        refresh_clicked = true;
+                                    }
+                                },
+                            );
+                            ui.menu_button(
+                                egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
+                                |ui| {
+                                    menu_style(ui);
+                                    if ui
+                                        .button(egui::RichText::new("정보").font(theme::regular(theme::MENU)))
+                                        .clicked()
+                                    {
+                                        info_clicked = true;
+                                    }
+                                },
+                            );
+                        },
+                    );
+                    ui.add_space(2.0);
+                    if ui
+                        .add_enabled(
+                            self.task.is_none(),
+                            egui::Button::new(egui::RichText::new("열기").font(theme::regular(theme::MENU))),
+                        )
+                        .clicked()
+                    {
+                        open_clicked = true;
+                    }
+                    if ui
+                        .add_enabled(
+                            extract_enabled,
+                            egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
+                        )
+                        .clicked()
+                    {
+                        extract_clicked = true;
+                    }
+                    if ui
+                        .add_enabled(
+                            self.archive.is_some(),
+                            egui::Button::new(egui::RichText::new("새로고침").font(theme::regular(theme::MENU))),
+                        )
+                        .clicked()
+                    {
+                        refresh_clicked = true;
+                    }
+                    if ui
+                        .add_enabled(
+                            self.archive.is_some() && !self.current_folder.is_empty(),
+                            egui::Button::new(egui::RichText::new("상위").font(theme::regular(theme::MENU))),
+                        )
+                        .clicked()
+                    {
+                        up_clicked = true;
+                    }
                 });
             });
 
@@ -2486,6 +2557,25 @@ impl App {
         }
     }
 
+    /// 메인 창 제목을 현재 경로로 갱신한다.
+    fn update_window_title(&mut self, ctx: &egui::Context) {
+        let desired = match &self.archive {
+            Some(path) => {
+                let mut text = path.display().to_string();
+                if !self.current_folder.is_empty() {
+                    text.push_str(" / ");
+                    text.push_str(self.current_folder.trim_end_matches('/'));
+                }
+                format!("{text} — DoleunZip")
+            }
+            None => "DoleunZip".to_string(),
+        };
+        if desired != self.window_title {
+            self.window_title = desired.clone();
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(desired));
+        }
+    }
+
     /// 메인 창 크기·위치를 0.4초 동안 그대로일 때 저장한다.
     fn track_window(&mut self, ctx: &egui::Context) {
         let (inner_rect, outer_rect, closing) = ctx.input(|input| {
@@ -2554,6 +2644,7 @@ impl eframe::App for App {
             return;
         }
         self.track_window(&ctx);
+        self.update_window_title(&ctx);
         self.update.poll();
         if self.update.take_retry() {
             self.update.retry_check(&ctx);
