@@ -1,4 +1,4 @@
-use std::collections::{HashSet, VecDeque};
+use std::collections::{BTreeSet, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::{Duration, Instant};
@@ -94,6 +94,8 @@ pub struct App {
     archive: Option<PathBuf>,
     entries: Vec<Entry>,
     selected: Option<usize>,
+    selected_files: BTreeSet<usize>,
+    selection_anchor: Option<usize>,
     selected_folder: Option<String>,
     current_folder: String,
     folder_tree: Option<FolderTree>,
@@ -184,6 +186,8 @@ impl App {
             archive: None,
             entries: Vec::new(),
             selected: None,
+            selected_files: BTreeSet::new(),
+            selection_anchor: None,
             selected_folder: None,
             current_folder: String::new(),
             folder_tree: None,
@@ -294,6 +298,8 @@ impl App {
             self.archive = None;
             self.entries.clear();
             self.selected = None;
+            self.selected_files.clear();
+            self.selection_anchor = None;
             self.selected_folder = None;
             self.current_folder.clear();
             self.folder_tree = None;
@@ -312,6 +318,8 @@ impl App {
                 self.archive = Some(path.to_path_buf());
                 self.entries = entries;
                 self.selected = None;
+                self.selected_files.clear();
+                self.selection_anchor = None;
                 self.selected_folder = None;
                 self.current_folder.clear();
                 self.rebuild_tree();
@@ -324,6 +332,8 @@ impl App {
                 self.archive = None;
                 self.entries.clear();
                 self.selected = None;
+                self.selected_files.clear();
+                self.selection_anchor = None;
                 self.selected_folder = None;
                 self.current_folder.clear();
                 self.folder_tree = None;
@@ -359,6 +369,8 @@ impl App {
             Ok(entries) => {
                 self.entries = entries;
                 self.selected = None;
+                self.selected_files.clear();
+                self.selection_anchor = None;
                 self.selected_folder = None;
                 self.rebuild_tree();
                 self.error = None;
@@ -366,6 +378,8 @@ impl App {
             Err(error) => {
                 self.entries.clear();
                 self.selected = None;
+                self.selected_files.clear();
+                self.selection_anchor = None;
                 self.selected_folder = None;
                 self.current_folder.clear();
                 self.folder_tree = None;
@@ -548,6 +562,9 @@ impl App {
             let tree = self.folder_tree.as_ref()?;
             let indices = tree.entries_under(&self.entries, folder);
             return (!indices.is_empty()).then_some(indices);
+        }
+        if !self.selected_files.is_empty() {
+            return Some(self.selected_files.iter().copied().collect());
         }
         let selected = self.selected?;
         let entry = self.entries.get(selected)?;
@@ -872,6 +889,9 @@ impl App {
     }
 
     fn open_rename_dialog(&mut self) {
+        if self.selected_files.len() != 1 {
+            return;
+        }
         let Some(index) = self.selected else {
             return;
         };
@@ -879,7 +899,9 @@ impl App {
     }
 
     fn start_inline_rename(&mut self, index: usize) {
-        let Some(entry) = self.entries.get(index) else {
+        if self.selected_files.len() > 1 {
+            return;
+        }        let Some(entry) = self.entries.get(index) else {
             return;
         };
         if entry.is_dir {
@@ -1010,6 +1032,10 @@ impl App {
         if escape {
             if self.inline_rename.is_some() {
                 self.cancel_inline_rename();
+            } else if !self.selected_files.is_empty() {
+                self.selected_files.clear();
+                self.selected = None;
+                self.selection_anchor = None;
             } else if self.viewer.is_none() && !self.dialog_open() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
@@ -1029,20 +1055,21 @@ impl App {
         }
         if ctx.input(|input| input.key_pressed(egui::Key::Delete))
             && self.task.is_none()
-            && self.selected.is_some()
+            && !self.selected_files.is_empty()
         {
             self.delete_confirm = true;
         }
     }
 
     fn delete_selected(&mut self) {
-        let Some(index) = self.selected else {
-            return;
-        };
         let Some(archive_path) = self.archive.clone() else {
             return;
         };
-        let indices = self.selected_indices().unwrap_or_else(|| vec![index]);
+        let indices = if self.selected_files.is_empty() {
+            return;
+        } else {
+            self.selected_files.iter().copied().collect::<Vec<_>>()
+        };
 
         match archive::delete_entries(&archive_path, &indices) {
             Ok(()) => {
@@ -1099,7 +1126,9 @@ impl App {
                             .add_enabled(
                                 self.task.is_none()
                                     && self.archive.is_some()
-                                    && (self.selected.is_some() || self.selected_folder.is_some()),
+                                    && (self.selected.is_some()
+                                        || !self.selected_files.is_empty()
+                                        || self.selected_folder.is_some()),
                                 egui::Button::new(egui::RichText::new("풀기").font(theme::regular(13.0))),
                             )
                             .clicked()
@@ -1130,15 +1159,16 @@ impl App {
                         menu_style(ui);
                         let edit_enabled = self.task.is_none()
                             && self.archive.is_some()
-                            && self.selected.is_some();
+                            && (!self.selected_files.is_empty() || self.selected.is_some());
+                        let rename_enabled = edit_enabled && self.selected_files.len() == 1;
                         if ui
-                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("삭제").font(theme::regular(13.0))))
+                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(13.0))))
                             .clicked()
                         {
                             delete_clicked = true;
                         }
                         if ui
-                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("이름변경...").font(theme::regular(13.0))))
+                            .add_enabled(rename_enabled, egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(13.0))))
                             .clicked()
                         {
                             rename_clicked = true;
@@ -1168,7 +1198,7 @@ impl App {
                             root_clicked = true;
                         }
                         if ui
-                            .add_enabled(self.archive.is_some(), egui::Button::new(egui::RichText::new("새로고침").font(theme::regular(13.0))))
+                            .add_enabled(self.archive.is_some(), egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(13.0))))
                             .clicked()
                         {
                             refresh_clicked = true;
@@ -1234,6 +1264,8 @@ impl App {
         }
         self.current_folder = folder;
         self.selected = None;
+        self.selected_files.clear();
+        self.selection_anchor = None;
         self.selected_folder = None;
         self.inline_rename = None;
         self.pending_rename = None;
@@ -1260,6 +1292,15 @@ impl App {
                             egui::RichText::new(&summary)
                                 .font(theme::regular(12.0))
                                 .color(theme::text_muted()),
+                        );
+                    }
+
+                    if self.selected_files.len() > 1 {
+                        ui.separator();
+                        ui.label(
+                            egui::RichText::new(format!("{}개 선택", self.selected_files.len()))
+                                .font(theme::regular(12.0))
+                                .color(theme::PRIMARY),
                         );
                     }
 
@@ -1454,7 +1495,16 @@ impl App {
                         .is_some_and(|rename| rename.had_focus);
                     let mut commit_rename = false;
                     let mut pending_rename_click = None;
+                    let mut toggle_click: Option<(usize, usize)> = None;
+                    let mut range_click: Option<(usize, usize)> = None;
+                    let mut clicked_row: Option<usize> = None;
+                    let mut context_extract = false;
+                    let mut context_extract_all = false;
+                    let mut context_delete = false;
+                    let mut context_rename = false;
+                    let mut context_refresh = false;
                     let dialogs_open = self.dialog_open();
+                    let modifiers = ui.input(|input| input.modifiers);
 
                     TableBuilder::new(ui)
                         .striped(false)
@@ -1513,7 +1563,8 @@ impl App {
                                 let selected = if item.is_dir {
                                     self.selected_folder.as_deref() == Some(item.path.as_str())
                                 } else {
-                                    self.selected == item.entry_index
+                                    item.entry_index
+                                        .is_some_and(|index| self.selected_files.contains(&index))
                                 };
                                 row.set_selected(selected);
 
@@ -1663,12 +1714,21 @@ impl App {
                                                 if item.is_dir {
                                                     clicked_folder_row =
                                                         Some(item.path.clone());
-                                                } else {
-                                                    if selected {
-                                                        pending_rename_click =
-                                                            item.entry_index;
+                                                } else if let Some(entry_index) = item.entry_index {
+                                                    if modifiers.shift {
+                                                        range_click = Some((index, entry_index));
+                                                    } else if modifiers.ctrl || modifiers.command {
+                                                        toggle_click = Some((index, entry_index));
+                                                    } else {
+                                                        if selected
+                                                            && self.selected_files.len() <= 1
+                                                        {
+                                                            pending_rename_click =
+                                                                Some(entry_index);
+                                                        }
+                                                        clicked_entry = Some(entry_index);
+                                                        clicked_row = Some(index);
                                                     }
-                                                    clicked_entry = item.entry_index;
                                                 }
                                             }
                                             if !dialogs_open && response.double_clicked() {
@@ -1709,8 +1769,15 @@ impl App {
                                 if !dialogs_open && response.clicked() {
                                     if item.is_dir {
                                         clicked_folder_row = Some(item.path.clone());
-                                    } else {
-                                        clicked_entry = item.entry_index;
+                                    } else if let Some(entry_index) = item.entry_index {
+                                        if modifiers.shift {
+                                            range_click = Some((index, entry_index));
+                                        } else if modifiers.ctrl || modifiers.command {
+                                            toggle_click = Some((index, entry_index));
+                                        } else {
+                                            clicked_entry = Some(entry_index);
+                                            clicked_row = Some(index);
+                                        }
                                     }
                                 }
                                 if !dialogs_open && response.double_clicked() {
@@ -1721,6 +1788,55 @@ impl App {
                                     {
                                         open_image = item.entry_index;
                                     }
+                                    pending_rename_click = None;
+                                }
+                                if !dialogs_open {
+                                    if response.secondary_clicked() {
+                                        if item.is_dir {
+                                            clicked_folder_row = Some(item.path.clone());
+                                        } else if let Some(entry_index) = item.entry_index {
+                                            if !self.selected_files.contains(&entry_index) {
+                                                self.selected_files.clear();
+                                                self.selected_files.insert(entry_index);
+                                                self.selected = Some(entry_index);
+                                                self.selected_folder = None;
+                                                self.selection_anchor = Some(index);
+                                            }
+                                        }
+                                    }
+                                    response.context_menu(|ui| {
+                                        let count = self.selected_files.len();
+                                        if count > 0
+                                            && ui.button(format!("풀기 ({count}개)")).clicked()
+                                        {
+                                            context_extract = true;
+                                            ui.close();
+                                        }
+                                        if ui.button("전체 풀기").clicked() {
+                                            context_extract_all = true;
+                                            ui.close();
+                                        }
+                                        ui.separator();
+                                        if ui
+                                            .add_enabled(count > 0, egui::Button::new("삭제 (Del)"))
+                                            .clicked()
+                                        {
+                                            context_delete = true;
+                                            ui.close();
+                                        }
+                                        if ui
+                                            .add_enabled(count == 1, egui::Button::new("이름 바꾸기 (F2)"))
+                                            .clicked()
+                                        {
+                                            context_rename = true;
+                                            ui.close();
+                                        }
+                                        ui.separator();
+                                        if ui.button("새로 고침 (F5)").clicked() {
+                                            context_refresh = true;
+                                            ui.close();
+                                        }
+                                    });
                                 }
                             });
                         });
@@ -1751,12 +1867,50 @@ impl App {
                             let parent = browse::parent_path(&self.current_folder).to_string();
                             self.navigate_to(parent);
                         }
-                        if let Some(index) = clicked_entry {
+                        if let Some((row_index, entry_index)) = toggle_click {
+                            if !self.selected_files.remove(&entry_index) {
+                                self.selected_files.insert(entry_index);
+                            }
+                            if self.selected_files.is_empty() {
+                                self.selected = None;
+                            } else {
+                                self.selected = Some(entry_index);
+                            }
+                            self.selected_folder = None;
+                            self.selection_anchor = Some(row_index);
+                        } else if let Some((row_index, entry_index)) = range_click {
+                            let anchor = self.selection_anchor.unwrap_or(row_index);
+                            let (low, high) = (anchor.min(row_index), anchor.max(row_index));
+                            let mut files = BTreeSet::new();
+                            for candidate in low..=high {
+                                if let Some(item) = candidate
+                                    .checked_sub(usize::from(show_parent))
+                                    .and_then(|row| rows.get(row))
+                                {
+                                    if !item.is_dir {
+                                        if let Some(entry_index) = item.entry_index {
+                                            files.insert(entry_index);
+                                        }
+                                    }
+                                }
+                            }
+                            if files.is_empty() {
+                                files.insert(entry_index);
+                            }
+                            self.selected_files = files;
+                            self.selected = Some(entry_index);
+                            self.selected_folder = None;
+                        } else if let Some(index) = clicked_entry {
+                            self.selected_files.clear();
+                            self.selected_files.insert(index);
                             self.selected = Some(index);
+                            self.selection_anchor = clicked_row;
                             self.selected_folder = None;
                         }
                         if let Some(folder) = clicked_folder_row {
                             self.selected = None;
+                            self.selected_files.clear();
+                            self.selection_anchor = None;
                             self.selected_folder = Some(folder);
                         }
                         if let Some(folder) = enter_folder {
@@ -1767,6 +1921,21 @@ impl App {
                             self.selected_folder = None;
                             let ctx = ui.ctx().clone();
                             self.open_viewer(index, &ctx);
+                        }
+                        if context_extract {
+                            self.start_extract(true);
+                        }
+                        if context_extract_all {
+                            self.start_extract(false);
+                        }
+                        if context_delete {
+                            self.delete_confirm = true;
+                        }
+                        if context_rename {
+                            self.open_rename_dialog();
+                        }
+                        if context_refresh {
+                            self.refresh_archive();
                         }
                     }
                 }
@@ -1929,6 +2098,11 @@ impl App {
             .and_then(|index| self.entries.get(index))
             .map(Entry::display_name)
             .unwrap_or_default();
+        let message = if self.selected_files.len() > 1 {
+            format!("선택한 {}개 파일을 ZIP에서 삭제할까요?", self.selected_files.len())
+        } else {
+            format!("'{name}'을(를) ZIP에서 삭제할까요?")
+        };
         let mut open = self.delete_confirm;
         let mut apply = false;
         let mut cancel = false;
@@ -1940,7 +2114,7 @@ impl App {
             .default_width(420.0)
             .open(&mut open)
             .show(ctx, |ui| {
-                ui.label(format!("'{name}'을(를) ZIP에서 삭제할까요?"));
+                ui.label(message);
                 ui.label(
                     egui::RichText::new("원본 ZIP 파일이 다시 작성됩니다.")
                         .font(theme::regular(13.0))
