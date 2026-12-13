@@ -329,6 +329,7 @@
 - 급함: 보통
 - 임시 조치: 이 프로젝트에서 `target\debug` 수동 삭제, `dist`는 최신 1개만 유지.
 - 완료 확인 방법: 허브에 크기 점검 스크립트/명령이 생기고, `/release` 또는 `/hub-sync`에서 크기 경고가 출력되는지 확인.
+
 ### 허브 요청 — 2026-12-13 (전역 /release 명령과 프로젝트 스크립트 충돌)
 
 - 증상: 로컬 `.opencode/commands` 사본이 제거되고 전역 명령을 쓰게 되면서, 전역 `/release`가 `scripts\release.ps1 -Version X.Y.Z -Note "..."`를 실행한다. 그런데 이 프로젝트의 `scripts\release.ps1`은 설치 파일·latest.json 생성용이라 `-Version`을 받지 않는다. 다음 릴리스가 인자 오류로 실패한다.
