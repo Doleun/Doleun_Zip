@@ -8,7 +8,21 @@
 
 ## 열린 이슈
 
-없음.
+### ISSUE-012: 제거 후 `.zip` 아이콘이 즉시 Windows 기본으로 돌아오지 않음
+
+- **상태**: 🔴 OPEN (2026-12-13)
+- **증상**:
+  - 0.4.24 제거 후 레지스트리는 정상(`.zip` → `CompressedFolder`)인데
+    탐색기의 `.zip` 아이콘이 DoleunZip 아이콘으로 남는다.
+  - 설치 때는 즉시 DoleunZip 아이콘으로 바뀐다.
+- **원인 추정**:
+  - Windows 11 아이콘 캐시가 연결 **삭제** 후 확장자 아이콘을 다시 읽지 않는다.
+  - `SHChangeNotify`, `ie4uinit -show`로도 즉시 갱신되지 않는 경우가 있다.
+- **영향**: 기능은 정상이나, 제거 후에도 아이콘이 남아 보인다.
+- **다음**:
+  - `WM_SETTINGCHANGE("Associations")` 브로드캐스트 추가
+  - 제거 프로그램에서 `ie4uinit.exe -show` 실행
+  - 그래도 안 되면 Explorer 재시작 필요 안내
 
 ---
 
