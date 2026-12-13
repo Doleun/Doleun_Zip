@@ -6,7 +6,7 @@
 허브의 `RULES.md`가 기본 적용된다. 이 문서에는 **이 프로젝트에만 해당하는 것**을 적는다.
 
 ## 공통 규칙
-- `docs/hub/RULES.md` — 허브가 생성한 공통 규칙. **수정 금지.**
+- 허브 RULES.md를 직접 읽는다. (opencode.json의 instructions → ../../Dev-Hub/RULES.md)
 - 충돌하면 허브 규칙이 우선한다.
 
 ## 한 줄 설명
