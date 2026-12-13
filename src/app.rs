@@ -1109,166 +1109,307 @@ impl App {
             && (!self.selected_files.is_empty() || self.selected.is_some());
         let rename_enabled = edit_enabled && self.selected_files.len() == 1;
 
-        egui::Panel::top("chrome")
-            .exact_size(40.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(theme::bg())
-                    .inner_margin(egui::Margin::symmetric(8, 0)),
-            )
+        let path_text = match &self.archive {
+            Some(path) => {
+                let mut text = path.display().to_string();
+                if !self.current_folder.is_empty() {
+                    text.push_str(" / ");
+                    text.push_str(self.current_folder.trim_end_matches('/'));
+                }
+                text
+            }
+            None => "DoleunZip".to_string(),
+        };
+        let maximized = ui
+            .ctx()
+            .input(|input| input.viewport().maximized.unwrap_or(false));
+
+        egui::Panel::top("titlebar")
+            .exact_size(38.0)
+            .frame(egui::Frame::new().fill(theme::bg()))
             .show(ui, |ui| {
-                ui.horizontal_centered(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    ui.style_mut()
-                        .text_styles
-                        .insert(egui::TextStyle::Button, theme::regular(theme::MENU));
-                    ui.spacing_mut().button_padding = egui::vec2(0.0, 0.0);
-                    ui.spacing_mut().interact_size.y = 40.0;
+                let bar = ui.max_rect();
+                let button_width = 46.0;
+                let left_width = 44.0;
+                let buttons_left = bar.right() - button_width * 3.0;
+                let drag_rect = egui::Rect::from_min_max(
+                    egui::pos2(bar.left() + left_width, bar.top()),
+                    egui::pos2(buttons_left, bar.bottom()),
+                );
+                let drag = ui.interact(
+                    drag_rect,
+                    ui.scope_id().with("titlebar_drag"),
+                    egui::Sense::click_and_drag(),
+                );
+                if drag.dragged_by(egui::PointerButton::Primary) {
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
+                if drag.double_clicked() {
+                    ui.ctx()
+                        .send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+                }
 
-                    let response = ui.add(
-                        egui::Button::new("")
-                            .frame(false)
-                            .min_size(egui::vec2(40.0, 40.0)),
+                let ham_rect = egui::Rect::from_min_size(bar.min, egui::vec2(40.0, bar.height()));
+                let ham = ui.interact(
+                    ham_rect,
+                    ui.scope_id().with("titlebar_hamburger"),
+                    egui::Sense::click(),
+                );
+                if ham.hovered() {
+                    ui.painter().rect_filled(
+                        ham_rect.shrink(4.0),
+                        egui::CornerRadius::same(8),
+                        theme::surface_2(),
                     );
-                    let rect = response.rect;
-                    if response.hovered() {
-                        ui.painter().rect_filled(
-                            rect,
-                            egui::CornerRadius::same(8),
-                            theme::surface_2(),
-                        );
-                    }
-                    let stroke = egui::Stroke::new(2.0, theme::text());
-                    let center = rect.center();
-                    for offset in [-6.0, 0.0, 6.0] {
-                        ui.painter().line_segment(
-                            [
-                                egui::pos2(center.x - 10.0, center.y + offset),
-                                egui::pos2(center.x + 10.0, center.y + offset),
-                            ],
-                            stroke,
-                        );
-                    }
+                }
+                let stroke = egui::Stroke::new(2.0, theme::text());
+                let center = ham_rect.center();
+                for offset in [-6.0, 0.0, 6.0] {
+                    ui.painter().line_segment(
+                        [
+                            egui::pos2(center.x - 10.0, center.y + offset),
+                            egui::pos2(center.x + 10.0, center.y + offset),
+                        ],
+                        stroke,
+                    );
+                }
 
-                    egui::Popup::menu(&response).show(|ui| {
-                        menu_style(ui);
-                        ui.menu_button(
-                            egui::RichText::new("파일").font(theme::regular(theme::MENU)),
-                            |ui| {
-                                menu_style(ui);
-                                if ui
-                                    .add_enabled(
-                                        self.task.is_none(),
-                                        egui::Button::new(egui::RichText::new("열기...").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    open_clicked = true;
-                                }
-                                ui.separator();
-                                if ui
-                                    .add_enabled(
-                                        extract_enabled,
-                                        egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    extract_clicked = true;
-                                }
-                                if ui
-                                    .add_enabled(
-                                        self.task.is_none() && self.archive.is_some(),
-                                        egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    extract_all_clicked = true;
-                                }
-                                ui.separator();
-                                if ui
-                                    .button(egui::RichText::new("설정...").font(theme::regular(theme::MENU)))
-                                    .clicked()
-                                {
-                                    settings_clicked = true;
-                                }
-                                if ui
-                                    .button(egui::RichText::new("종료").font(theme::regular(theme::MENU)))
-                                    .clicked()
-                                {
-                                    quit_clicked = true;
-                                }
-                            },
-                        );
-                        ui.menu_button(
-                            egui::RichText::new("편집").font(theme::regular(theme::MENU)),
-                            |ui| {
-                                menu_style(ui);
-                                if ui
-                                    .add_enabled(
-                                        edit_enabled,
-                                        egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    delete_clicked = true;
-                                }
-                                if ui
-                                    .add_enabled(
-                                        rename_enabled,
-                                        egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    rename_clicked = true;
-                                }
-                            },
-                        );
-                        ui.menu_button(
-                            egui::RichText::new("보기").font(theme::regular(theme::MENU)),
-                            |ui| {
-                                menu_style(ui);
-                                if ui
-                                    .add_enabled(
-                                        self.archive.is_some() && !self.current_folder.is_empty(),
-                                        egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    up_clicked = true;
-                                }
-                                if ui
-                                    .add_enabled(
-                                        self.archive.is_some() && !self.current_folder.is_empty(),
-                                        egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    root_clicked = true;
-                                }
-                                if ui
-                                    .add_enabled(
-                                        self.archive.is_some(),
-                                        egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(theme::MENU))),
-                                    )
-                                    .clicked()
-                                {
-                                    refresh_clicked = true;
-                                }
-                            },
-                        );
-                        ui.menu_button(
-                            egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
-                            |ui| {
-                                menu_style(ui);
-                                if ui
-                                    .button(egui::RichText::new("정보").font(theme::regular(theme::MENU)))
-                                    .clicked()
-                                {
-                                    info_clicked = true;
-                                }
-                            },
-                        );
-                    });
+                let available = (buttons_left - bar.left() - left_width - 16.0).max(60.0);
+                let galley = egui::WidgetText::from(
+                    egui::RichText::new(path_text)
+                        .font(theme::regular(theme::MENU))
+                        .color(theme::text_muted()),
+                )
+                .into_galley(
+                    ui,
+                    Some(egui::TextWrapMode::Truncate),
+                    available,
+                    egui::TextStyle::Body,
+                );
+                let galley_pos = egui::pos2(
+                    bar.center().x - galley.size().x / 2.0,
+                    bar.center().y - galley.size().y / 2.0,
+                );
+                ui.painter()
+                    .galley(galley_pos, galley, theme::text_muted());
+
+                for (kind, index) in [("minimize", 0usize), ("maximize", 1), ("close", 2)] {
+                    let left = buttons_left + button_width * index as f32;
+                    let rect = egui::Rect::from_min_max(
+                        egui::pos2(left, bar.top()),
+                        egui::pos2(left + button_width, bar.bottom()),
+                    );
+                    let response = ui.interact(
+                        rect,
+                        ui.scope_id().with(("titlebar_button", kind)),
+                        egui::Sense::click(),
+                    );
+                    let hovered = response.hovered();
+                    if hovered {
+                        let fill = if kind == "close" {
+                            theme::danger()
+                        } else {
+                            theme::surface_2()
+                        };
+                        ui.painter().rect_filled(rect, 0.0, fill);
+                    }
+                    let color = if kind == "close" && hovered {
+                        egui::Color32::WHITE
+                    } else {
+                        theme::text()
+                    };
+                    let icon = egui::Stroke::new(1.5, color);
+                    let center = rect.center();
+                    match kind {
+                        "minimize" => {
+                            ui.painter().line_segment(
+                                [
+                                    egui::pos2(center.x - 5.0, center.y),
+                                    egui::pos2(center.x + 5.0, center.y),
+                                ],
+                                icon,
+                            );
+                        }
+                        "maximize" => {
+                            if maximized {
+                                ui.painter().rect_stroke(
+                                    egui::Rect::from_center_size(
+                                        center + egui::vec2(1.5, 1.5),
+                                        egui::vec2(9.0, 9.0),
+                                    ),
+                                    0.0,
+                                    icon,
+                                    egui::StrokeKind::Inside,
+                                );
+                                ui.painter().rect_stroke(
+                                    egui::Rect::from_center_size(
+                                        center - egui::vec2(1.5, 1.5),
+                                        egui::vec2(9.0, 9.0),
+                                    ),
+                                    0.0,
+                                    icon,
+                                    egui::StrokeKind::Inside,
+                                );
+                            } else {
+                                ui.painter().rect_stroke(
+                                    egui::Rect::from_center_size(
+                                        center,
+                                        egui::vec2(10.0, 10.0),
+                                    ),
+                                    0.0,
+                                    icon,
+                                    egui::StrokeKind::Inside,
+                                );
+                            }
+                        }
+                        _ => {
+                            ui.painter().line_segment(
+                                [
+                                    center + egui::vec2(-5.0, -5.0),
+                                    center + egui::vec2(5.0, 5.0),
+                                ],
+                                icon,
+                            );
+                            ui.painter().line_segment(
+                                [
+                                    center + egui::vec2(5.0, -5.0),
+                                    center + egui::vec2(-5.0, 5.0),
+                                ],
+                                icon,
+                            );
+                        }
+                    }
+                    if response.clicked() {
+                        match kind {
+                            "minimize" => ui
+                                .ctx()
+                                .send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
+                            "maximize" => ui
+                                .ctx()
+                                .send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized)),
+                            _ => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
+                        }
+                    }
+                }
+
+                egui::Popup::menu(&ham).show(|ui| {
+                    menu_style(ui);
+                    ui.menu_button(
+                        egui::RichText::new("파일").font(theme::regular(theme::MENU)),
+                        |ui| {
+                            menu_style(ui);
+                            if ui
+                                .add_enabled(
+                                    self.task.is_none(),
+                                    egui::Button::new(egui::RichText::new("열기...").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                open_clicked = true;
+                            }
+                            ui.separator();
+                            if ui
+                                .add_enabled(
+                                    extract_enabled,
+                                    egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                extract_clicked = true;
+                            }
+                            if ui
+                                .add_enabled(
+                                    self.task.is_none() && self.archive.is_some(),
+                                    egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                extract_all_clicked = true;
+                            }
+                            ui.separator();
+                            if ui
+                                .button(egui::RichText::new("설정...").font(theme::regular(theme::MENU)))
+                                .clicked()
+                            {
+                                settings_clicked = true;
+                            }
+                            if ui
+                                .button(egui::RichText::new("종료").font(theme::regular(theme::MENU)))
+                                .clicked()
+                            {
+                                quit_clicked = true;
+                            }
+                        },
+                    );
+                    ui.menu_button(
+                        egui::RichText::new("편집").font(theme::regular(theme::MENU)),
+                        |ui| {
+                            menu_style(ui);
+                            if ui
+                                .add_enabled(
+                                    edit_enabled,
+                                    egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                delete_clicked = true;
+                            }
+                            if ui
+                                .add_enabled(
+                                    rename_enabled,
+                                    egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                rename_clicked = true;
+                            }
+                        },
+                    );
+                    ui.menu_button(
+                        egui::RichText::new("보기").font(theme::regular(theme::MENU)),
+                        |ui| {
+                            menu_style(ui);
+                            if ui
+                                .add_enabled(
+                                    self.archive.is_some() && !self.current_folder.is_empty(),
+                                    egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                up_clicked = true;
+                            }
+                            if ui
+                                .add_enabled(
+                                    self.archive.is_some() && !self.current_folder.is_empty(),
+                                    egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                root_clicked = true;
+                            }
+                            if ui
+                                .add_enabled(
+                                    self.archive.is_some(),
+                                    egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(theme::MENU))),
+                                )
+                                .clicked()
+                            {
+                                refresh_clicked = true;
+                            }
+                        },
+                    );
+                    ui.menu_button(
+                        egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
+                        |ui| {
+                            menu_style(ui);
+                            if ui
+                                .button(egui::RichText::new("정보").font(theme::regular(theme::MENU)))
+                                .clicked()
+                            {
+                                info_clicked = true;
+                            }
+                        },
+                    );
                 });
             });
 
@@ -2561,6 +2702,65 @@ impl App {
         }
     }
 
+    /// 테두리 없는 창에서 가장자리를 끌어 크기를 바꾼다.
+    fn handle_window_resize(&self, ctx: &egui::Context) {
+        let (maximized, pointer, pressed, rect) = ctx.input(|input| {
+            (
+                input.viewport().maximized.unwrap_or(false),
+                input.pointer.latest_pos(),
+                input
+                    .pointer
+                    .button_pressed(egui::PointerButton::Primary),
+                input.viewport_rect(),
+            )
+        });
+        if maximized {
+            return;
+        }
+        let Some(position) = pointer else {
+            return;
+        };
+        if !rect.expand(1.0).contains(position) {
+            return;
+        }
+        const EDGE: f32 = 6.0;
+        let left = position.x - rect.left() <= EDGE;
+        let right = rect.right() - position.x <= EDGE;
+        let top = position.y - rect.top() <= EDGE;
+        let bottom = rect.bottom() - position.y <= EDGE;
+        let direction = match (left, right, top, bottom) {
+            (true, _, true, _) => Some(egui::ResizeDirection::NorthWest),
+            (true, _, _, true) => Some(egui::ResizeDirection::SouthWest),
+            (_, true, true, _) => Some(egui::ResizeDirection::NorthEast),
+            (_, true, _, true) => Some(egui::ResizeDirection::SouthEast),
+            (true, ..) => Some(egui::ResizeDirection::West),
+            (_, true, ..) => Some(egui::ResizeDirection::East),
+            (.., true, _) => Some(egui::ResizeDirection::North),
+            (.., true) => Some(egui::ResizeDirection::South),
+            _ => None,
+        };
+        let Some(direction) = direction else {
+            return;
+        };
+        ctx.set_cursor_icon(match direction {
+            egui::ResizeDirection::North | egui::ResizeDirection::South => {
+                egui::CursorIcon::ResizeVertical
+            }
+            egui::ResizeDirection::East | egui::ResizeDirection::West => {
+                egui::CursorIcon::ResizeHorizontal
+            }
+            egui::ResizeDirection::NorthEast | egui::ResizeDirection::SouthWest => {
+                egui::CursorIcon::ResizeNeSw
+            }
+            egui::ResizeDirection::NorthWest | egui::ResizeDirection::SouthEast => {
+                egui::CursorIcon::ResizeNwSe
+            }
+        });
+        if pressed {
+            ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(direction));
+        }
+    }
+
     /// 메인 창 크기·위치를 0.4초 동안 그대로일 때 저장한다.
     fn track_window(&mut self, ctx: &egui::Context) {
         let (inner_rect, outer_rect, closing) = ctx.input(|input| {
@@ -2628,6 +2828,7 @@ impl eframe::App for App {
             self.compact_ui(ui, &ctx);
             return;
         }
+        self.handle_window_resize(&ctx);
         self.track_window(&ctx);
         self.update_window_title(&ctx);
         self.update.poll();

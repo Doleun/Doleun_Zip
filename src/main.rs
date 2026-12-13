@@ -167,6 +167,8 @@ fn run_app(
     }
     if compact {
         viewport = viewport.with_resizable(false);
+    } else {
+        viewport = viewport.with_decorations(false);
     }
     if let Ok(icon) =
         eframe::icon_data::from_png_bytes(include_bytes!("../assets/icons/app-icon-1024.png"))
