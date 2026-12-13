@@ -33,6 +33,9 @@ UI·화면·폰트·간격·색·컴포넌트·아이콘·레이아웃이면 이
   - DPI는 폰트 크기가 아니라 `pixels_per_point`/zoom으로.
 - 선택 항목: `--color-selection`/`--color-selection-text`.
 - muted 60%, faint 40%.
+- 데스크톱: `DESKTOP.md`. **Integrated 기본.** 햄버거는 앱 아이콘 자리·3줄 직접, 경로 중앙, 툴바 없음.
+- Native면 캡션 색 = `bg`. 못 맞추면 Integrated.
+- 타이틀·툴바·본문 배경이 같은가.
 - 간격: 4px 배수.
 - 컨트롤: 40/44. 메뉴 32~36. 분할 최소 320.
 - 상태: default / hover / active / focus / disabled / loading.

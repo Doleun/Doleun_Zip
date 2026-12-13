@@ -1,4 +1,4 @@
-<!-- GENERATED from hub v1.3.1 — 수정 금지 -->
+<!-- GENERATED from hub v1.3.2 — 수정 금지 -->
 
 # RULES — 강제 규칙
 
