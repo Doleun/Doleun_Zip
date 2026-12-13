@@ -2,6 +2,17 @@ use std::sync::atomic::{AtomicIsize, Ordering};
 
 const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
 const DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1: u32 = 19;
+const DWMWA_BORDER_COLOR: u32 = 34;
+const DWMWA_CAPTION_COLOR: u32 = 35;
+const DWMWA_TEXT_COLOR: u32 = 36;
+
+// COLORREF(0x00BBGGRR). Windows 10에서는 실패해도 무시한다.
+const DARK_CAPTION: u32 = 0x001A_1816;
+const DARK_TEXT: u32 = 0x00FF_FFFF;
+const DARK_BORDER: u32 = 0x0032_2E2A;
+const LIGHT_CAPTION: u32 = 0x00F5_F7F7;
+const LIGHT_TEXT: u32 = 0x0028_231F;
+const LIGHT_BORDER: u32 = 0x00EB_E7E5;
 
 static MAIN_HWND: AtomicIsize = AtomicIsize::new(0);
 static VIEWER_HWND: AtomicIsize = AtomicIsize::new(0);
@@ -48,6 +59,11 @@ fn apply_dark(hwnd: isize, dark: bool) {
     }
     let value: i32 = i32::from(dark);
     let size = std::mem::size_of::<i32>() as u32;
+    let (caption, text, border) = if dark {
+        (DARK_CAPTION, DARK_TEXT, DARK_BORDER)
+    } else {
+        (LIGHT_CAPTION, LIGHT_TEXT, LIGHT_BORDER)
+    };
     unsafe {
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, size);
         let _ = DwmSetWindowAttribute(
@@ -56,6 +72,14 @@ fn apply_dark(hwnd: isize, dark: bool) {
             &value,
             size,
         );
+        for (attribute, color) in [
+            (DWMWA_BORDER_COLOR, border),
+            (DWMWA_CAPTION_COLOR, caption),
+            (DWMWA_TEXT_COLOR, text),
+        ] {
+            let color_value = color as i32;
+            let _ = DwmSetWindowAttribute(hwnd, attribute, &color_value, size);
+        }
     }
 }
 
