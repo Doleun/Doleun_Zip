@@ -23,7 +23,7 @@
 | 배경 / 표면 | `#F7F7F5` / `#FFFFFF` | 회색 배경, 흰 카드 |
 | 본문 / 보조 / 테두리 | `#1F2328` / `#6B7280` / `#E5E7EB` | |
 | 상태색 | success `#16A34A` · warning `#F59E0B` · danger `#DC2626` · info `#0EA5E9` | |
-| 다크 모드 | `tokens.css`의 `[data-theme="dark"]` 값 그대로 | |
+| 다크 모드 | `tokens.css`의 `[data-theme="dark"]` 값 그대로 (Cyberdream) | |
 | 서체 | **Pretendard** → system-ui | 다른 폰트로 대체하지 않는다 |
 | 타입 스케일 | 12 / 13 / 15 / 18 / 22 / 28 | 6단만 쓴다 |
 | 간격 | **4px 배수** (4·8·12·16·24·32) | |
@@ -35,6 +35,25 @@
 - 타입 역할: menu 13 / body 15 / caption 12 / h3 18 / h2 22 / h1 28. (`design/PATTERNS.md`)
 - 메뉴·분할·상태바 값은 `design/PATTERNS.md`를 따른다.
 
+### 다크 팔레트 (Cyberdream)
+
+라이트는 **지금 그룹웨어 팔레트 그대로**. 다크만 Cyberdream을 따른다.
+
+| 항목 | 값 |
+|---|---|
+| 배경 | `#16181A` |
+| 표면·카드 | `#1E2124` |
+| 사이드바 | `#121416` |
+| 입력 | `#0E1012` |
+| 본문 | `#FFFFFF` |
+| 보조·흐림 | `rgba(255,255,255,.6)` · faint `.4` |
+| 테두리 | `#2A2E32` |
+| Primary | `#5EA1FF` |
+| 선택 항목 | `rgba(94,161,255,.2)` · 글자 `rgba(255,255,255,.8)` |
+| 상태 | success `#5EFF6C` · warning `#FFBD5E` · danger `#FF6E5E` · info `#5EF1FF` |
+
+> Cyberdream의 초록 primary hover(`#5EFF6C`)는 우리 앱군과 충돌하므로 **success·포인트에만** 쓰고, primary hover는 파랑 `#4585E6`을 쓴다.
+
 ---
 
 ## 2. 변동 (프로젝트가 정함)
@@ -42,6 +61,7 @@
 | 항목 | 설명 |
 |---|---|
 | 레이아웃 패밀리 | A. 웹 앱 셸 / B. 데스크톱 유틸 셸 중 하나 (`design/LAYOUTS.md`) |
+| 데스크톱 창 크롬 | Native / Integrated (`design/DESKTOP.md`) |
 | 화면 구성·정보 구조 | 어떤 화면이 있고 무엇을 보여주는지 |
 | 기능 배치 | 툴바·사이드바·상태바에 무엇을 두는지 |
 | 참고 레퍼런스 | 톤을 잡기 위한 참고 서비스 1개 |
@@ -78,6 +98,7 @@
 |---|---|
 | 토큰이 허브 사본과 같은가 | `/hub-sync` (디자인 사본 비교) |
 | 메뉴·분할·상태바가 PATTERNS와 같은가 | 화면 확인 |
+| 데스크톱 셸이 DESKTOP과 같은가 | 화면 확인 |
 | 아이콘에 배지가 있는가 | `design/아이콘-가이드.md` 체크 |
 | About에 이름·버전이 있는가 | 화면 확인 |
 

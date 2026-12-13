@@ -4,6 +4,7 @@
 > UI를 만들거나 고칠 때 읽는다.
 > **값은 허브 공통, 패턴 선택은 프로젝트가 정한다.**
 > 색·서체는 `design/IDENTITY.md`, 화면 뼈대는 `design/LAYOUTS.md`를 따른다.
+> 데스크톱 창 크롬·타이틀바·사이드바는 `design/DESKTOP.md`를 따른다.
 
 ## 0. 적용 범위
 - 공통: 타입 역할, 간격, 메뉴, 분할, 상태바, 상태.
@@ -61,6 +62,9 @@
 - focus: `0 0 0 3px rgba(37,99,235,.35)` (`IDENTITY.md`).
 - disabled: opacity 0.5, 클릭 금지.
 - 색만으로 상태를 전달하지 않는다.
+- 선택 항목: `--color-selection` 배경 + `--color-selection-text`.
+- 현재 파일·활성 탭: 2px primary bar + primary 글자.
+- muted 60%, faint 40%.
 
 ## 7. 하지 말 것
 - 화면마다 메뉴 항목 높이·분할 최소 폭을 다르게.

@@ -14,6 +14,7 @@ description: UI 정렬·여백·간격을 측정해 한 변수만 고치는 절�
 측정 칸을 채울 수 없으면 아직 고치지 않는다.
 
 - 디자인 규칙 확인이 먼저다. `design-compliance` 스킬로 공통/프로젝트를 분류한 뒤 이 절차를 쓴다.
+- 데스크톱 창 크롬·타이틀바·사이드바는 `design/DESKTOP.md`를 따른다.
 
 ## 1. 측정
 - 메뉴·분할·상태바 값은 `design/PATTERNS.md`를 기준으로 한다. 색은 `design/IDENTITY.md`.

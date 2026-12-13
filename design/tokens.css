@@ -20,6 +20,13 @@
   --color-danger: #dc2626;
   --color-info: #0ea5e9;
 
+  --color-sidebar: #ffffff;
+  --color-input: #ffffff;
+  --color-selection: #dbeafe;
+  --color-selection-text: #1f2328;
+  --color-icon: #6b7280;
+  --color-text-faint: #9ca3af;
+
   /* Typography */
   --font-sans: "Pretendard", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-display: 28px;
@@ -61,17 +68,32 @@
   --split-min: 320px;
   --toolbar-h: 44px;
   --statusbar-h: 28px;
+  --titlebar-h: 38px;
+  --content-max: 750px;
+  --row-h: 34px;
 }
 
 [data-theme="dark"] {
-  --color-bg: #0f1115;
-  --color-surface: #171a20;
-  --color-surface-2: #1f232b;
-  --color-text: #e8eaed;
-  --color-text-muted: #9aa0a6;
-  --color-border: #2a2f37;
+  --color-bg: #16181a;
+  --color-surface: #1e2124;
+  --color-surface-2: #2a2e32;
+  --color-text: #ffffff;
+  --color-text-muted: rgba(255, 255, 255, 0.6);
+  --color-text-faint: rgba(255, 255, 255, 0.4);
+  --color-border: #2a2e32;
 
-  --color-primary: #60a5fa;
-  --color-primary-hover: #93c5fd;
-  --color-primary-soft: #1e3a5f;
+  --color-sidebar: #121416;
+  --color-input: #0e1012;
+  --color-selection: rgba(94, 161, 255, 0.2);
+  --color-selection-text: rgba(255, 255, 255, 0.8);
+  --color-icon: rgba(255, 255, 255, 0.56);
+
+  --color-primary: #5ea1ff;
+  --color-primary-hover: #4585e6;
+  --color-primary-soft: rgba(94, 161, 255, 0.2);
+
+  --color-success: #5eff6c;
+  --color-warning: #ffbd5e;
+  --color-danger: #ff6e5e;
+  --color-info: #5ef1ff;
 }

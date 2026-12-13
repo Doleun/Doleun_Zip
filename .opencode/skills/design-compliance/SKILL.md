@@ -13,6 +13,7 @@ UI·화면·폰트·간격·색·컴포넌트·아이콘·레이아웃이면 이
 - `design/IDENTITY.md` — 고정 토큰
 - `design/PATTERNS.md` — 타입 역할·메뉴·분할·상태바
 - `design/LAYOUTS.md` — 셸·하위 패턴
+- `design/DESKTOP.md` — 데스크톱 창 크롬·타이틀바·사이드바 (데스크톱만)
 - `docs/specs/design-system.md` — 이 프로젝트의 선택
 
 ## 2. 분류
@@ -20,7 +21,7 @@ UI·화면·폰트·간격·색·컴포넌트·아이콘·레이아웃이면 이
 |---|---|
 | 색·서체·타입·간격·모서리·컨트롤 높이 | 셸 선택 |
 | 메뉴·분할·상태바 값 | 화면 구성·기능 배치 |
-| 아이콘·About | 햄버거/분할 사용 여부 |
+| 아이콘·About | 창 크롬·햄버거·분할 사용 여부 |
 
 - 공통 값을 바꾸려면 `DECISIONS.md`에 이유를 남긴다.
 
@@ -30,6 +31,8 @@ UI·화면·폰트·간격·색·컴포넌트·아이콘·레이아웃이면 이
   - 임의 size float 금지.
   - 새 컨트롤이 기본 TextStyle(Button 15 등)로 커지지 않는지 확인.
   - DPI는 폰트 크기가 아니라 `pixels_per_point`/zoom으로.
+- 선택 항목: `--color-selection`/`--color-selection-text`.
+- muted 60%, faint 40%.
 - 간격: 4px 배수.
 - 컨트롤: 40/44. 메뉴 32~36. 분할 최소 320.
 - 상태: default / hover / active / focus / disabled / loading.
