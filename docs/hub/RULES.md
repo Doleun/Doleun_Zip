@@ -1,4 +1,4 @@
-<!-- GENERATED from hub v1.2.8 — 수정 금지 -->
+<!-- GENERATED from hub v1.2.9 — 수정 금지 -->
 
 # RULES — 강제 규칙
 
@@ -88,6 +88,8 @@
 | 도구·오픈소스 선택 | `TOOLBOX.md` |
 | UI·아이콘 | `design/IDENTITY.md` · `design/PATTERNS.md` · `design/아이콘-가이드.md` |
 | 기획·기술 선택 | `기획-가이드.md` · `기술선택-가이드.md` |
+
+> UI·디자인 작업은 `design-compliance` 스킬로 공통/프로젝트 규칙을 먼저 확인한다.
 
 ## 10. 금지
 - 프로젝트 파일 직접 수정 (전달은 그 프로젝트의 `/hub-sync`)
