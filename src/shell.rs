@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use winreg::RegKey;
-use winreg::enums::{HKEY_CURRENT_USER, KEY_WRITE};
+use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 
 const ZIP_VERB: &str = r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract";
 const SEVENZ_VERB: &str = r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.Extract";
@@ -113,7 +113,7 @@ pub fn register_zip_association(exe: &Path) -> Result<(), String> {
 pub fn unregister_zip_association() -> Result<(), String> {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
 
-    if let Ok(extension) = hkcu.open_subkey_with_flags(ZIP_EXT, KEY_WRITE) {
+    if let Ok(extension) = hkcu.open_subkey_with_flags(ZIP_EXT, KEY_READ | KEY_WRITE) {
         let current: String = extension.get_value("").unwrap_or_default();
         if current.eq_ignore_ascii_case(ZIP_PROGID) {
             extension
@@ -122,9 +122,10 @@ pub fn unregister_zip_association() -> Result<(), String> {
         }
     }
     if let Ok(open_with) =
-        hkcu.open_subkey_with_flags(r"Software\Classes\.zip\OpenWithProgids", KEY_WRITE)
+        hkcu.open_subkey_with_flags(r"Software\Classes\.zip\OpenWithProgids", KEY_READ | KEY_WRITE)
     {
-        if open_with.delete_value(ZIP_PROGID).is_ok() && open_with.enum_values().next().is_none() {
+        let _ = open_with.delete_value(ZIP_PROGID);
+        if open_with.enum_values().next().is_none() {
             drop(open_with);
             let _ = hkcu.delete_subkey(r"Software\Classes\.zip\OpenWithProgids");
         }

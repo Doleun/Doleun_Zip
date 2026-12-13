@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.22",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.22/DoleunZip-0.4.22-setup.exe?v=3e933067",
-    "sha256":  "3e933067ad113079a75ff9affa93bf94399eabe0a55a6710f09864a7654e625d",
-    "notes":  "0.4.22: 아이콘 갱신·팝업·이름변경·우클릭 필터"
+    "version":  "0.4.23",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.23/DoleunZip-0.4.23-setup.exe?v=20c6f032",
+    "sha256":  "20c6f032bbe4ed7709848c4f707f7dfbcf789da843bf1313bcfd772afb2c7a34",
+    "notes":  "0.4.23: 제거 시 .zip 기본값 정리"
 }

@@ -2,6 +2,14 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [0.4.23] - 2026-12-13
+
+### Fixed
+
+- 제거 후 `.zip` 기본값이 삭제된 `DoleunZip.zip`으로 남던 문제 (`ISSUE-010`)
+  - 레지스트리 키를 `KEY_READ | KEY_WRITE`로 열어 기본값을 읽고 삭제
+  - 빈 `OpenWithProgids` 키도 함께 제거
+
 ## [0.4.22] - 2026-12-13
 
 ### Fixed

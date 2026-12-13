@@ -14,6 +14,22 @@
 
 ## 해결된 이슈
 
+### ISSUE-010: 제거 후 `.zip` 기본값이 삭제된 ProgID로 남음
+
+- **상태**: 🟢 RESOLVED (2026-12-13, 0.4.23)
+- **증상**: 제거 후 `HKCU\Software\Classes\.zip` 기본값이 `DoleunZip.zip`으로 남고
+  ProgID 클래스는 삭제되어 죽은 참조가 된다. 탐색기에 예전 아이콘이 남는다.
+- **원인**:
+  - `.zip` 키를 `KEY_WRITE`(읽기 권한 없음)로 열어 `get_value("")`가 실패 → 현재 값이 `""`로 보임
+  - `== DoleunZip.zip` 조건이 성립하지 않아 기본값을 지우지 않음
+  - `OpenWithProgids` 빈 키도 삭제되지 않음
+- **해결**:
+  - `KEY_READ | KEY_WRITE`로 열기
+  - `delete_value` 결과와 무관하게 값이 없으면 빈 키 제거
+- **검증**:
+  - 깨진 상태(`.zip` 기본값 `DoleunZip.zip`)에서 `--unregister` 실행
+    → 기본값 제거, OpenWithProgids 키 제거 확인
+
 ### ISSUE-006: 연결 변경 후 .zip 아이콘이 즉시 갱신되지 않음
 
 - **상태**: 🟢 RESOLVED (2026-12-13, 0.4.22)
