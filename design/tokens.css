@@ -51,6 +51,16 @@
   --control-h: 40px;
   --control-h-mobile: 44px;
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
+
+  /* Menu / Split / Bars */
+  --menu-item-h: 32px;
+  --menu-item-h-comfy: 36px;
+  --menu-pad-x: 12px;
+  --sidebar-w: 260px;
+  --split-divider: 1px;
+  --split-min: 320px;
+  --toolbar-h: 44px;
+  --statusbar-h: 28px;
 }
 
 [data-theme="dark"] {

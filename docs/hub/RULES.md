@@ -1,4 +1,4 @@
-<!-- GENERATED from hub v1.2.7 — 수정 금지 -->
+<!-- GENERATED from hub v1.2.8 — 수정 금지 -->
 
 # RULES — 강제 규칙
 
@@ -86,7 +86,7 @@
 | 파일 이름·버전·커밋·새 도구 | `CONVENTIONS.md` |
 | 허브↔프로젝트 전달 | `DELIVERY.md` |
 | 도구·오픈소스 선택 | `TOOLBOX.md` |
-| UI·아이콘 | `design/IDENTITY.md` · `design/아이콘-가이드.md` |
+| UI·아이콘 | `design/IDENTITY.md` · `design/PATTERNS.md` · `design/아이콘-가이드.md` |
 | 기획·기술 선택 | `기획-가이드.md` · `기술선택-가이드.md` |
 
 ## 10. 금지
