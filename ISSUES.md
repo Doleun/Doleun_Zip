@@ -329,3 +329,15 @@
 - 급함: 보통
 - 임시 조치: 이 프로젝트에서 `target\debug` 수동 삭제, `dist`는 최신 1개만 유지.
 - 완료 확인 방법: 허브에 크기 점검 스크립트/명령이 생기고, `/release` 또는 `/hub-sync`에서 크기 경고가 출력되는지 확인.
+### 허브 요청 — 2026-12-13 (전역 /release 명령과 프로젝트 스크립트 충돌)
+
+- 증상: 로컬 `.opencode/commands` 사본이 제거되고 전역 명령을 쓰게 되면서, 전역 `/release`가 `scripts\release.ps1 -Version X.Y.Z -Note "..."`를 실행한다. 그런데 이 프로젝트의 `scripts\release.ps1`은 설치 파일·latest.json 생성용이라 `-Version`을 받지 않는다. 다음 릴리스가 인자 오류로 실패한다.
+- 고칠 파일: 허브 `.opencode/commands/release.md`, `WORKFLOW.md`(릴리스 절차), 프로젝트 템플릿 `scripts\release.ps1` 또는 `CONVENTIONS.md`
+- 제안:
+  - 전역 릴리스 명령이 프로젝트에서 실행될 때 허브 스크립트(`..\..\Dev-Hub\scripts\release.ps1`)를 우선 사용하도록 경로를 감지한다.
+  - 또는 프로젝트 `scripts\release.ps1`의 표준 인터페이스(`-Version`/`-Note`)를 정하고, 설치 파일·매니페스트 생성은 별도 단계로 나눈다.
+  - `/release` 실행 전에 `VERSION`·tag·스크립트 인자 지원 여부를 확인한다.
+- 근거: DoleunZip 0.4.27 릴리스는 허브 `scripts\release.ps1`(버전 4곳+tag) 후 프로젝트 `scripts\release.ps1`(설치 파일+latest.json+`gh release`)를 순서대로 실행해 완료했다. 예전 로컬 `release.md`가 이 경로를 안내했으나 sync에서 제거됐다.
+- 급함: 막힘 (다음 릴리스)
+- 임시 조치: 릴리스 시 허브 스크립트를 수동 호출하고, 프로젝트 스크립트로 패키징.
+- 완료 확인 방법: 로컬 command 사본 없이 `/release` 한 번으로 버전·태그·푸시가 되는지 확인.
