@@ -1187,7 +1187,11 @@ impl App {
                     egui::TextStyle::Body,
                 );
                 let galley_pos = egui::pos2(
-                    bar.center().x - galley.size().x / 2.0,
+                    (bar.center().x - galley.size().x / 2.0).clamp(
+                        bar.left() + left_width + 4.0,
+                        (buttons_left - galley.size().x - 4.0)
+                            .max(bar.left() + left_width + 4.0),
+                    ),
                     bar.center().y - galley.size().y / 2.0,
                 );
                 ui.painter()
@@ -1718,7 +1722,7 @@ impl App {
                         .resizable(false)
                         .sense(egui::Sense::click())
                         .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                        .column(Column::remainder().at_least(220.0))
+                        .column(Column::remainder().at_least(160.0))
                         .column(Column::exact(90.0))
                         .column(Column::exact(90.0))
                         .column(Column::exact(110.0))

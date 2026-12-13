@@ -842,7 +842,8 @@ fn flush_chunks<W: Write>(
         return Ok(());
     }
 
-    let mut compressed: Vec<Vec<u8>> = batch.iter().map(|_| Vec::new()).collect();
+    let mut compressed: Vec<Result<Vec<u8>, String>> =
+        batch.iter().map(|_| Ok(Vec::new())).collect();
     thread::scope(|scope| {
         for (slot, chunk) in compressed.iter_mut().zip(batch.iter()) {
             scope.spawn(move || {
@@ -854,7 +855,11 @@ fn flush_chunks<W: Write>(
         return Err("취소됨".to_string());
     }
 
-    for chunk in &compressed {
+    let mut ready = Vec::with_capacity(compressed.len());
+    for chunk in compressed {
+        ready.push(chunk?);
+    }
+    for chunk in &ready {
         out.write_all(chunk)
             .map_err(|error| format!("ZIP에 쓰지 못했습니다: {error}"))?;
     }
@@ -862,7 +867,7 @@ fn flush_chunks<W: Write>(
     Ok(())
 }
 
-fn deflate_chunk(input: &[u8], level: u32) -> Vec<u8> {
+fn deflate_chunk(input: &[u8], level: u32) -> Result<Vec<u8>, String> {
     let mut compressor = Compress::new(Compression::new(level), false);
     let mut output = Vec::with_capacity(input.len() / 2 + 64);
     let mut buffer = [0u8; 32 * 1024];
@@ -873,7 +878,7 @@ fn deflate_chunk(input: &[u8], level: u32) -> Vec<u8> {
         let before_out = compressor.total_out();
         let status = compressor
             .compress(&input[consumed_total..], &mut buffer, FlushCompress::Sync)
-            .expect("deflate");
+            .map_err(|error| format!("압축에 실패했습니다: {error:?}"))?;
         let consumed = (compressor.total_in() - before_in) as usize;
         let produced = (compressor.total_out() - before_out) as usize;
         consumed_total += consumed;
@@ -887,7 +892,7 @@ fn deflate_chunk(input: &[u8], level: u32) -> Vec<u8> {
         }
     }
 
-    output
+    Ok(output)
 }
 
 fn dos_datetime(metadata: &fs::Metadata) -> Option<(u16, u16)> {
