@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.23",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.23/DoleunZip-0.4.23-setup.exe?v=20c6f032",
-    "sha256":  "20c6f032bbe4ed7709848c4f707f7dfbcf789da843bf1313bcfd772afb2c7a34",
-    "notes":  "0.4.23: 제거 시 .zip 기본값 정리"
+    "version":  "0.4.24",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.24/DoleunZip-0.4.24-setup.exe?v=a880edb9",
+    "sha256":  "a880edb988e9b41ce4594db3d92b3c9e8489dbb4eb7cb04130347b7877d7f559",
+    "notes":  "0.4.24: 제거 시 .zip 연결 복원"
 }

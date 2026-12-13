@@ -14,6 +14,17 @@
 
 ## 해결된 이슈
 
+### ISSUE-011: 제거 후 `.zip` 기본 연결이 비어 있음
+
+- **상태**: 🟢 RESOLVED (2026-12-13, 0.4.24)
+- **증상**: 0.4.23 제거 후 `.zip` 기본값이 삭제만 되어 연결이 비었다.
+  이 PC는 `HKLM\.zip` 기본값이 없어 폴백도 없었다.
+- **원인**: 제거 시 ProgID 값을 **삭제만** 하고 Windows 기본(`CompressedFolder`)으로 복원하지 않음
+- **해결**: 현재 값이 `DoleunZip.zip`이면 `.zip` 기본값을 **`CompressedFolder`로 설정**
+- **검증**:
+  - `.zip` 기본값을 `DoleunZip.zip`으로 만든 뒤 `--unregister` 실행
+  - 결과: `CompressedFolder`, `HKCR\.zip`·`ftype CompressedFolder` 정상
+
 ### ISSUE-010: 제거 후 `.zip` 기본값이 삭제된 ProgID로 남음
 
 - **상태**: 🟢 RESOLVED (2026-12-13, 0.4.23)

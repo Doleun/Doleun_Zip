@@ -117,8 +117,8 @@ pub fn unregister_zip_association() -> Result<(), String> {
         let current: String = extension.get_value("").unwrap_or_default();
         if current.eq_ignore_ascii_case(ZIP_PROGID) {
             extension
-                .delete_value("")
-                .map_err(|error| format!(".zip 기본 연결을 지우지 못했습니다: {error}"))?;
+                .set_value("", &"CompressedFolder")
+                .map_err(|error| format!(".zip 기본 연결을 되돌리지 못했습니다: {error}"))?;
         }
     }
     if let Ok(open_with) =
