@@ -932,6 +932,12 @@ impl App {
             Some(parent) => format!("{parent}/{new_leaf}"),
             None => new_leaf.clone(),
         };
+        if normalize_name(&new_name) == normalize_name(&entry.name) {
+            self.inline_rename = None;
+            self.pending_rename = None;
+            self.error = None;
+            return;
+        }
 
         let Some(archive_path) = self.archive.clone() else {
             self.inline_rename = Some(InlineRename {
@@ -973,6 +979,10 @@ impl App {
     }
 
     fn poll_pending_rename(&mut self, ctx: &egui::Context) {
+        if self.dialog_open() {
+            self.pending_rename = None;
+            return;
+        }
         if self.inline_rename.is_some() {
             self.pending_rename = None;
             return;
@@ -1441,6 +1451,7 @@ impl App {
                         .is_some_and(|rename| rename.had_focus);
                     let mut commit_rename = false;
                     let mut pending_rename_click = None;
+                    let dialogs_open = self.dialog_open();
 
                     TableBuilder::new(ui)
                         .striped(false)
@@ -1484,10 +1495,11 @@ impl App {
                                     row.col(|_| {});
                                     row.col(|_| {});
                                     row.col(|_| {});
-                                    if row
-                                        .response()
-                                        .on_hover_text("두 번 클릭하여 상위 폴더로")
-                                        .double_clicked()
+                                    if !dialogs_open
+                                        && row
+                                            .response()
+                                            .on_hover_text("두 번 클릭하여 상위 폴더로")
+                                            .double_clicked()
                                     {
                                         go_up = true;
                                     }
@@ -1609,10 +1621,23 @@ impl App {
                                                 commit_rename = true;
                                             }
                                         } else {
+                                            let available = (row_rect.right() - name_left).max(8.0);
+                                            let galley = egui::WidgetText::from(
+                                                egui::RichText::new(item.display_name())
+                                                    .font(theme::regular(13.0)),
+                                            )
+                                            .into_galley(
+                                                ui,
+                                                Some(egui::TextWrapMode::Truncate),
+                                                available,
+                                                egui::TextStyle::Body,
+                                            );
+                                            let hit_width =
+                                                (galley.size().x + 2.0).clamp(8.0, available);
                                             let name_rect = egui::Rect::from_min_max(
                                                 egui::pos2(name_left, row_rect.top()),
                                                 egui::pos2(
-                                                    row_rect.right(),
+                                                    name_left + hit_width,
                                                     row_rect.bottom(),
                                                 ),
                                             );
@@ -1621,19 +1646,9 @@ impl App {
                                                 ui.scope_id().with(("name", item.path.as_str())),
                                                 egui::Sense::click(),
                                             );
-                                            let galley = egui::WidgetText::from(
-                                                egui::RichText::new(item.display_name())
-                                                    .font(theme::regular(13.0)),
-                                            )
-                                            .into_galley(
-                                                ui,
-                                                Some(egui::TextWrapMode::Truncate),
-                                                name_rect.width(),
-                                                egui::TextStyle::Body,
-                                            );
                                             let text_pos = egui::pos2(
-                                                name_rect.left(),
-                                                name_rect.center().y - galley.size().y / 2.0,
+                                                name_left,
+                                                row_rect.center().y - galley.size().y / 2.0,
                                             );
                                             ui.painter().galley(
                                                 text_pos,
@@ -1641,7 +1656,7 @@ impl App {
                                                 theme::text(),
                                             );
 
-                                            if response.clicked() {
+                                            if !dialogs_open && response.clicked() {
                                                 if item.is_dir {
                                                     clicked_folder_row =
                                                         Some(item.path.clone());
@@ -1653,7 +1668,7 @@ impl App {
                                                     clicked_entry = item.entry_index;
                                                 }
                                             }
-                                            if response.double_clicked() {
+                                            if !dialogs_open && response.double_clicked() {
                                                 if item.is_dir {
                                                     enter_folder =
                                                         Some(item.path.clone());
@@ -1688,14 +1703,14 @@ impl App {
                                 });
 
                                 let response = row.response();
-                                if response.clicked() {
+                                if !dialogs_open && response.clicked() {
                                     if item.is_dir {
                                         clicked_folder_row = Some(item.path.clone());
                                     } else {
                                         clicked_entry = item.entry_index;
                                     }
                                 }
-                                if response.double_clicked() {
+                                if !dialogs_open && response.double_clicked() {
                                     if item.is_dir {
                                         enter_folder = Some(item.path.clone());
                                     } else if item.entry_index.is_some()
@@ -1930,12 +1945,15 @@ impl App {
                 );
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
-                    if ui.button("취소").clicked() {
+                    if ui
+                        .add(egui::Button::new("취소").min_size(egui::vec2(84.0, 32.0)))
+                        .clicked()
+                    {
                         cancel = true;
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui
-                            .add(egui::Button::new("삭제").min_size(egui::vec2(72.0, 32.0)))
+                            .add(egui::Button::new("삭제").min_size(egui::vec2(84.0, 32.0)))
                             .clicked()
                         {
                             apply = true;

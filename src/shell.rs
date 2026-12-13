@@ -18,6 +18,7 @@ const ZIP_EXT: &str = r"Software\Classes\.zip";
 const ZIP_PROGID: &str = "DoleunZip.zip";
 const ZIP_CLASS: &str = r"Software\Classes\DoleunZip.zip";
 const ZIP_APP: &str = r"Software\Classes\Applications\doleunzip.exe";
+const COMPRESS_APPLIES_TO: &str = "NOT (.zip OR .7z OR .rar OR .tar OR .gz OR .tgz OR .bz2 OR .xz OR .cab OR .iso OR .zipx OR .alz OR .egg OR .lzh)";
 
 pub fn register_all(exe: &Path) -> Result<(), String> {
     let _ = unregister_key(COMPRESS_NOW_LEGACY);
@@ -26,7 +27,9 @@ pub fn register_all(exe: &Path) -> Result<(), String> {
     register_extract(ZIP_FOLDER_VERB, exe, "폴더명으로 풀기")?;
     register_extract(SEVENZ_FOLDER_VERB, exe, "폴더명으로 풀기")?;
     register_compress(exe)?;
-    register_compress_now(exe)
+    register_compress_now(exe)?;
+    notify_shell_changed();
+    Ok(())
 }
 
 pub fn unregister_all() -> Result<(), String> {
@@ -36,7 +39,9 @@ pub fn unregister_all() -> Result<(), String> {
     unregister_key(SEVENZ_FOLDER_VERB)?;
     unregister_key(COMPRESS_VERB)?;
     unregister_key(COMPRESS_NOW_VERB)?;
-    unregister_key(COMPRESS_NOW_LEGACY)
+    unregister_key(COMPRESS_NOW_LEGACY)?;
+    notify_shell_changed();
+    Ok(())
 }
 
 pub fn register_zip_association(exe: &Path) -> Result<(), String> {
@@ -101,6 +106,7 @@ pub fn register_zip_association(exe: &Path) -> Result<(), String> {
         .set_value(".zip", &"")
         .map_err(|error| format!("앱 지원 형식을 쓰지 못했습니다: {error}"))?;
 
+    notify_shell_changed();
     Ok(())
 }
 
@@ -143,6 +149,7 @@ pub fn unregister_zip_association() -> Result<(), String> {
             }
         }
     }
+    notify_shell_changed();
     Ok(())
 }
 
@@ -150,6 +157,31 @@ pub fn is_zip_associated() -> bool {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     hkcu.open_subkey(format!(r"{ZIP_APP}\shell\open\command"))
         .is_ok()
+}
+
+fn notify_shell_changed() {
+    const SHCNE_ASSOCCHANGED: i32 = 0x0800_0000;
+    const SHCNF_IDLIST: u32 = 0x0000;
+    const SHCNF_FLUSH: u32 = 0x1000;
+
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHChangeNotify(
+            event: i32,
+            flags: u32,
+            item1: *const core::ffi::c_void,
+            item2: *const core::ffi::c_void,
+        );
+    }
+
+    unsafe {
+        SHChangeNotify(
+            SHCNE_ASSOCCHANGED,
+            SHCNF_IDLIST | SHCNF_FLUSH,
+            std::ptr::null(),
+            std::ptr::null(),
+        );
+    }
 }
 
 fn register_extract(key_path: &str, exe: &Path, label: &str) -> Result<(), String> {
@@ -188,6 +220,8 @@ pub fn register_compress(exe: &Path) -> Result<(), String> {
         .map_err(|error| format!("압축 메뉴 아이콘을 쓰지 못했습니다: {error}"))?;
     key.set_value("MultiSelectModel", &"Player")
         .map_err(|error| format!("다중 선택 설정을 쓰지 못했습니다: {error}"))?;
+    key.set_value("AppliesTo", &COMPRESS_APPLIES_TO)
+        .map_err(|error| format!("압축 메뉴 표시 조건을 쓰지 못했습니다: {error}"))?;
 
     let (command_key, _) = key
         .create_subkey("command")
@@ -212,7 +246,8 @@ pub fn register_compress_now(exe: &Path) -> Result<(), String> {
         .map_err(|error| format!("폴더명 압축 메뉴 아이콘을 쓰지 못했습니다: {error}"))?;
     key.set_value("MultiSelectModel", &"Player")
         .map_err(|error| format!("다중 선택 설정을 쓰지 못했습니다: {error}"))?;
-    let _ = key.delete_value("AppliesTo");
+    key.set_value("AppliesTo", &COMPRESS_APPLIES_TO)
+        .map_err(|error| format!("압축 메뉴 표시 조건을 쓰지 못했습니다: {error}"))?;
 
     let (command_key, _) = key
         .create_subkey("command")
