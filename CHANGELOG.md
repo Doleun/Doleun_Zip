@@ -2,6 +2,15 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [0.4.21] - 2026-12-13
+
+### Fixed
+
+- 제거 후 남던 잔여물 정리
+  - `.zip` 연결 해제가 읽기 전용 레지스트리 핸들 때문에 실패하던 문제 (`OpenWithProgids` 값)
+  - `.zip` 기본 앱(`UserChoice`)이 삭제된 ProgID를 가리키던 문제 — 제거 시 정리
+  - 제거 시 `%APPDATA%\DoleunZip` 설정 폴더도 삭제 (`[UninstallDelete]`)
+
 ## [0.4.20] - 2026-12-13
 
 ### Changed

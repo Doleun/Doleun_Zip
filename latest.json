@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.20",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.20/DoleunZip-0.4.20-setup.exe?v=c1939816",
-    "sha256":  "c1939816822ec66acd99ec04404b96551c9a84137c4888f13f1ce7a153e97f2e",
-    "notes":  "0.4.20: 압축 블록 병렬화"
+    "version":  "0.4.21",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.21/DoleunZip-0.4.21-setup.exe?v=7a3f16b0",
+    "sha256":  "7a3f16b03895d06f0b49c73de974c51fa8f27ad6b7ee2d772b38e27f1d623e5c",
+    "notes":  "0.4.21: 제거 잔여물 정리"
 }

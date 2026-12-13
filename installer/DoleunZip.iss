@@ -1,5 +1,5 @@
 ﻿#define MyAppName "DoleunZip"
-#define MyAppVersion "0.4.20"
+#define MyAppVersion "0.4.21"
 #define MyAppPublisher "Doleun"
 #define MyAppExeName "doleunzip.exe"
 
@@ -43,3 +43,6 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 [UninstallRun]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--unregister"; Flags: runhidden; RunOnceId: "UnregisterAssociations"
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{userappdata}\DoleunZip"

@@ -8,30 +8,26 @@
 
 ## 열린 이슈
 
-### ISSUE-005: 제거 후 .zip 연결 잔여물 (OpenWithProgids·UserChoice)
-
-- **상태**: 🔴 OPEN (2026-12-13)
-- **증상** (0.4.20 제거 후 확인):
-  - `HKCU\Software\Classes\.zip\OpenWithProgids` 에 `DoleunZip.zip` 값이 남음
-    (ProgID 클래스 `DoleunZip.zip`은 삭제됨 → 죽은 참조)
-  - `HKCU\...\Explorer\FileExts\.zip\UserChoice` 의 `ProgId`가 `DoleunZip.zip` 으로 남음
-    → .zip 기본 앱이 삭제된 ProgID를 가리킴
-  - `%APPDATA%\DoleunZip\settings.json`·`.bak` 이 남음
-- **원인**:
-  - OpenWithProgids: `open_subkey`(읽기 전용 핸들)로 연 뒤 `delete_value`를 호출해 실패하는데
-    `let _` 로 무시됨. (같은 함수의 .zip 기본값 삭제도 같은 방식)
-  - UserChoice: Windows가 해시로 보호해 앱이 직접 변경/삭제할 수 없음
-  - 설정 폴더: Inno `[UninstallDelete]`에 포함되지 않음 (재설치 시 설정 유지 의도인지 미정)
-- **영향**:
-  - .zip 더블클릭 시 기본 앱이 없어 "연결 프로그램" 안내가 뜰 수 있음
-  - "연결 프로그램" 목록에 죽은 항목이 보일 수 있음
-- **다음**:
-  - 사용자 지시 후 수정. 읽기 전용 핸들 대신 `create_subkey`로 열어 삭제.
-  - UserChoice는 제거 시 안내 문구/문서로 처리. 설정 폴더 유지·삭제는 결정 필요.
+없음.
 
 ---
 
 ## 해결된 이슈
+
+### ISSUE-005: 제거 후 .zip 연결 잔여물 (OpenWithProgids·UserChoice)
+
+- **상태**: 🟢 RESOLVED (2026-12-13, 0.4.21)
+- **원인**:
+  - `open_subkey`(읽기 전용 핸들)로 연 뒤 `delete_value`를 호출해 실패 → `let _` 로 무시됨
+  - `.zip` `UserChoice`가 삭제된 ProgID를 계속 가리킴
+  - 제거 시 `%APPDATA%\DoleunZip`을 지우지 않음
+- **해결**:
+  - `open_subkey_with_flags(KEY_WRITE)`로 열어 `.zip` 기본값·OpenWithProgids 값을 삭제하고, 빈 키는 제거
+  - `.zip` `UserChoice`가 `DoleunZip.zip`이면 키 삭제 시도
+  - `installer/DoleunZip.iss` `[UninstallDelete]`에 `{userappdata}\DoleunZip` 추가
+- **검증**:
+  - `doleunzip.exe --unregister` 실행 → OpenWithProgids 값·UserChoice 제거 확인 (이 PC)
+  - 0.4.21 설치본 제거 테스트는 사용자가 확인 예정
 
 ### ISSUE-004: 이미지 뷰어 창 타이틀바가 라이트 모드에서 다크로 시작
 

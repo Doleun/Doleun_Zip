@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use winreg::RegKey;
-use winreg::enums::HKEY_CURRENT_USER;
+use winreg::enums::{HKEY_CURRENT_USER, KEY_WRITE};
 
 const ZIP_VERB: &str = r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract";
 const SEVENZ_VERB: &str = r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.Extract";
@@ -107,14 +107,31 @@ pub fn register_zip_association(exe: &Path) -> Result<(), String> {
 pub fn unregister_zip_association() -> Result<(), String> {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
 
-    if let Ok(extension) = hkcu.open_subkey(ZIP_EXT) {
+    if let Ok(extension) = hkcu.open_subkey_with_flags(ZIP_EXT, KEY_WRITE) {
         let current: String = extension.get_value("").unwrap_or_default();
         if current.eq_ignore_ascii_case(ZIP_PROGID) {
-            let _ = extension.delete_value("");
+            extension
+                .delete_value("")
+                .map_err(|error| format!(".zip 기본 연결을 지우지 못했습니다: {error}"))?;
         }
     }
-    if let Ok(open_with) = hkcu.open_subkey(r"Software\Classes\.zip\OpenWithProgids") {
-        let _ = open_with.delete_value(ZIP_PROGID);
+    if let Ok(open_with) =
+        hkcu.open_subkey_with_flags(r"Software\Classes\.zip\OpenWithProgids", KEY_WRITE)
+    {
+        if open_with.delete_value(ZIP_PROGID).is_ok() && open_with.enum_values().next().is_none() {
+            drop(open_with);
+            let _ = hkcu.delete_subkey(r"Software\Classes\.zip\OpenWithProgids");
+        }
+    }
+
+    // Windows가 보호하는 키라 삭제가 막히면 무시한다.
+    let user_choice = r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.zip\UserChoice";
+    if let Ok(key) = hkcu.open_subkey(user_choice) {
+        let progid: String = key.get_value("ProgId").unwrap_or_default();
+        drop(key);
+        if progid.eq_ignore_ascii_case(ZIP_PROGID) {
+            let _ = hkcu.delete_subkey_all(user_choice);
+        }
     }
 
     for key in [ZIP_CLASS, ZIP_APP] {
