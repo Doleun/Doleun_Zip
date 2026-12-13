@@ -61,7 +61,7 @@
 | 항목 | 설명 |
 |---|---|
 | 레이아웃 패밀리 | A. 웹 앱 셸 / B. 데스크톱 유틸 셸 중 하나 (`design/LAYOUTS.md`) |
-| 데스크톱 창 크롬 | Native / Integrated (`design/DESKTOP.md`) |
+| 데스크톱 창 크롬 | Integrated (기본) / Native (fallback) (`design/DESKTOP.md`) |
 | 화면 구성·정보 구조 | 어떤 화면이 있고 무엇을 보여주는지 |
 | 기능 배치 | 툴바·사이드바·상태바에 무엇을 두는지 |
 | 참고 레퍼런스 | 톤을 잡기 위한 참고 서비스 1개 |
