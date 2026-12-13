@@ -175,12 +175,37 @@ fn notify_shell_changed() {
         );
     }
 
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SendMessageTimeoutW(
+            hwnd: isize,
+            msg: u32,
+            wparam: usize,
+            lparam: *const u16,
+            flags: u32,
+            timeout: u32,
+            result: *mut usize,
+        ) -> isize;
+    }
+
     unsafe {
         SHChangeNotify(
             SHCNE_ASSOCCHANGED,
             SHCNF_IDLIST | SHCNF_FLUSH,
             std::ptr::null(),
             std::ptr::null(),
+        );
+
+        let associations: Vec<u16> = "Associations\0".encode_utf16().collect();
+        let mut result: usize = 0;
+        SendMessageTimeoutW(
+            0xffff,
+            0x001a,
+            0,
+            associations.as_ptr(),
+            0x0002,
+            1000,
+            &mut result,
         );
     }
 }

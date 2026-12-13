@@ -8,9 +8,17 @@
 
 ## 열린 이슈
 
+없음.
+
+---
+
+## 해결된 이슈
+
 ### ISSUE-012: 제거 후 `.zip` 아이콘이 즉시 Windows 기본으로 돌아오지 않음
 
-- **상태**: 🔴 OPEN (2026-12-13)
+- **상태**: 🟢 RESOLVED (2026-12-13, 0.4.25)
+- **해결**: `notify_shell_changed`에 `WM_SETTINGCHANGE("Associations")` 추가, 제거 프로그램에서 `ie4uinit -show` 실행
+- **검증**: 수동 신호로 아이콘 복귀 확인(사용자). 0.4.25에서 자동화.
 - **증상**:
   - 0.4.24 제거 후 레지스트리는 정상(`.zip` → `CompressedFolder`)인데
     탐색기의 `.zip` 아이콘이 DoleunZip 아이콘으로 남는다.
@@ -26,7 +34,17 @@
 
 ---
 
-## 해결된 이슈
+### ISSUE-013: 앱 실행 중 제거 시 `doleunzip.exe`가 남고 "일부 요소를 제거할 수 없습니다" 표시
+
+- **상태**: 🟢 RESOLVED (2026-12-13, 0.4.25)
+- **증상**:
+  - 앱이 실행 중일 때 제거하면 레지스트리·설정은 지워지지만
+    설치 폴더에 `doleunzip.exe`만 남고 Inno 안내가 뜬다.
+- **원인**: 실행 중인 exe 파일이 잠겨 삭제 실패.
+  Inno `CloseApplications`는 **제거**에는 적용되지 않는다.
+- **해결**: `[UninstallRun]` 첫 항목에서
+  `taskkill /F /IM doleunzip.exe` 실행 → `--unregister` → 파일 삭제
+- **검증**: 설치본 스크립트 확인. 실행 중 제거는 사용자가 확인 예정.
 
 ### ISSUE-011: 제거 후 `.zip` 기본 연결이 비어 있음
 

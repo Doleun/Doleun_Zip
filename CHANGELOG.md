@@ -2,6 +2,16 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [0.4.25] - 2026-12-13
+
+### Fixed
+
+- 앱 실행 중 제거하면 `doleunzip.exe`가 남고 "일부 요소를 제거할 수 없습니다"가 뜨던 문제 (`ISSUE-013`)
+  - 제거 전에 `taskkill /F /IM doleunzip.exe` 실행
+- 제거 후 `.zip` 아이콘이 즉시 Windows 기본으로 돌아오지 않던 문제 (`ISSUE-012`)
+  - `WM_SETTINGCHANGE("Associations")` 브로드캐스트 추가
+  - 제거 프로그램에서 `ie4uinit -show` 실행
+
 ## [0.4.24] - 2026-12-13
 
 ### Fixed
