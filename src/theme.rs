@@ -19,6 +19,16 @@ pub const DANGER: egui::Color32 = egui::Color32::from_rgb(0xDC, 0x26, 0x26);
 
 static DARK_MODE: AtomicBool = AtomicBool::new(false);
 
+/// 타입 역할별 크기. 임의 size float 대신 이 상수만 쓴다.
+pub const MENU: f32 = 13.0;
+pub const BODY: f32 = 15.0;
+pub const CAPTION: f32 = 12.0;
+pub const H3: f32 = 18.0;
+#[allow(dead_code)]
+pub const H2: f32 = 22.0;
+#[allow(dead_code)]
+pub const H1: f32 = 28.0;
+
 pub fn bg() -> egui::Color32 {
     if is_dark() { DARK_BG } else { BG }
 }
@@ -126,11 +136,11 @@ fn configure_style(style: &mut egui::Style) {
     style.spacing.button_padding = egui::vec2(10.0, 5.0);
     style.spacing.interact_size.y = 28.0;
     style.text_styles = [
-        (egui::TextStyle::Heading, semibold(18.0)),
-        (egui::TextStyle::Body, regular(15.0)),
-        (egui::TextStyle::Monospace, regular(13.0)),
-        (egui::TextStyle::Button, regular(15.0)),
-        (egui::TextStyle::Small, regular(13.0)),
+        (egui::TextStyle::Heading, semibold(H3)),
+        (egui::TextStyle::Body, regular(BODY)),
+        (egui::TextStyle::Monospace, regular(MENU)),
+        (egui::TextStyle::Button, regular(MENU)),
+        (egui::TextStyle::Small, regular(CAPTION)),
     ]
     .into();
 }
@@ -209,4 +219,63 @@ fn visuals(dark: bool) -> egui::Visuals {
     visuals.widgets.open.corner_radius = egui::CornerRadius::same(8);
 
     visuals
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn text_styles_follow_role_sizes() {
+        let mut style = egui::Style::default();
+        configure_style(&mut style);
+        let size = |text_style: egui::TextStyle| {
+            style
+                .text_styles
+                .get(&text_style)
+                .expect("text style")
+                .size
+        };
+        assert_eq!(size(egui::TextStyle::Heading), H3);
+        assert_eq!(size(egui::TextStyle::Body), BODY);
+        assert_eq!(size(egui::TextStyle::Button), MENU);
+        assert_eq!(size(egui::TextStyle::Small), CAPTION);
+        assert_eq!(size(egui::TextStyle::Monospace), MENU);
+        assert_eq!(H2, 22.0);
+        assert_eq!(H1, 28.0);
+    }
+
+    #[test]
+    fn font_sizes_use_role_constants_only() {
+        let sources = [
+            include_str!("app.rs"),
+            include_str!("viewer.rs"),
+            include_str!("update.rs"),
+        ];
+        let allowed = [
+            "theme::MENU",
+            "theme::BODY",
+            "theme::CAPTION",
+            "theme::H3",
+            "theme::H2",
+            "theme::H1",
+        ];
+        for source in sources {
+            for needle in ["theme::regular(", "theme::semibold("] {
+                let mut rest = source;
+                while let Some(position) = rest.find(needle) {
+                    let after = &rest[position + needle.len()..];
+                    let Some(end) = after.find(')') else {
+                        panic!("닫히지 않은 {needle} 호출");
+                    };
+                    let argument = after[..end].trim();
+                    assert!(
+                        allowed.contains(&argument),
+                        "허용되지 않은 폰트 크기: {needle}{argument})"
+                    );
+                    rest = &after[end..];
+                }
+            }
+        }
+    }
 }

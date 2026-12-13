@@ -541,13 +541,13 @@ impl UpdateController {
                 ));
                 ui.label(
                     egui::RichText::new(format!("현재 버전 {}", env!("CARGO_PKG_VERSION")))
-                        .font(theme::regular(13.0))
+                        .font(theme::regular(theme::MENU))
                         .color(theme::text_muted()),
                 );
 
                 if !manifest.notes.trim().is_empty() {
                     ui.add_space(8.0);
-                    ui.label(egui::RichText::new(manifest.notes.trim()).font(theme::regular(13.0)));
+                    ui.label(egui::RichText::new(manifest.notes.trim()).font(theme::regular(theme::MENU)));
                 }
 
                 ui.add_space(10.0);
@@ -556,7 +556,7 @@ impl UpdateController {
                     ui.add(egui::ProgressBar::new(progress).show_percentage());
                     ui.label(
                         egui::RichText::new("다운로드 중...")
-                            .font(theme::regular(13.0))
+                            .font(theme::regular(theme::MENU))
                             .color(theme::text_muted()),
                     );
                 } else if let Some(error) = &self.error {

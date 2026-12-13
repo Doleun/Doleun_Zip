@@ -182,12 +182,12 @@ impl Viewer {
                             self.current + 1,
                             self.images.len().max(1)
                         ))
-                        .font(theme::semibold(13.0)),
+                        .font(theme::semibold(theme::MENU)),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             egui::RichText::new("← → · 휠로 넘기기")
-                                .font(theme::regular(13.0))
+                                .font(theme::regular(theme::MENU))
                                 .color(theme::text_muted()),
                         );
                     });
@@ -249,7 +249,7 @@ impl Viewer {
             ui.spinner();
             ui.label(
                 egui::RichText::new("불러오는 중...")
-                    .font(theme::regular(13.0))
+                    .font(theme::regular(theme::MENU))
                     .color(theme::text_muted()),
             );
         });
@@ -258,11 +258,11 @@ impl Viewer {
     fn centered_message(&self, ui: &mut egui::Ui, title: &str, body: &str) {
         ui.vertical_centered(|ui| {
             ui.add_space(ui.max_rect().height() * 0.3);
-            ui.label(theme::strong(title, 18.0));
+            ui.label(theme::strong(title, theme::H3));
             ui.add_space(6.0);
             ui.label(
                 egui::RichText::new(body)
-                    .font(theme::regular(13.0))
+                    .font(theme::regular(theme::MENU))
                     .color(theme::text_muted()),
             );
         });

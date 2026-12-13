@@ -1107,16 +1107,16 @@ impl App {
             .show(ui, |ui| {
                 ui.style_mut()
                     .text_styles
-                    .insert(egui::TextStyle::Button, theme::regular(13.0));
+                    .insert(egui::TextStyle::Button, theme::regular(theme::MENU));
                 ui.spacing_mut().button_padding = egui::vec2(10.0, 3.0);
                 ui.spacing_mut().interact_size.y = 24.0;
                 egui::MenuBar::new().ui(ui, |ui| {
                     ui.menu_button(
-                        egui::RichText::new("파일").font(theme::regular(13.0)),
+                        egui::RichText::new("파일").font(theme::regular(theme::MENU)),
                         |ui| {
                         menu_style(ui);
                         if ui
-                            .add_enabled(self.task.is_none(), egui::Button::new(egui::RichText::new("열기...").font(theme::regular(13.0))))
+                            .add_enabled(self.task.is_none(), egui::Button::new(egui::RichText::new("열기...").font(theme::regular(theme::MENU))))
                             .clicked()
                         {
                             open_clicked = true;
@@ -1129,7 +1129,7 @@ impl App {
                                     && (self.selected.is_some()
                                         || !self.selected_files.is_empty()
                                         || self.selected_folder.is_some()),
-                                egui::Button::new(egui::RichText::new("풀기").font(theme::regular(13.0))),
+                                egui::Button::new(egui::RichText::new("풀기").font(theme::regular(theme::MENU))),
                             )
                             .clicked()
                         {
@@ -1138,23 +1138,23 @@ impl App {
                         if ui
                             .add_enabled(
                                 self.task.is_none() && self.archive.is_some(),
-                                egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(13.0))),
+                                egui::Button::new(egui::RichText::new("전체 풀기").font(theme::regular(theme::MENU))),
                             )
                             .clicked()
                         {
                             extract_all_clicked = true;
                         }
                         ui.separator();
-                        if ui.button(egui::RichText::new("설정...").font(theme::regular(13.0))).clicked() {
+                        if ui.button(egui::RichText::new("설정...").font(theme::regular(theme::MENU))).clicked() {
                             settings_clicked = true;
                         }
-                        if ui.button(egui::RichText::new("종료").font(theme::regular(13.0))).clicked() {
+                        if ui.button(egui::RichText::new("종료").font(theme::regular(theme::MENU))).clicked() {
                             quit_clicked = true;
                         }
                     });
 
                     ui.menu_button(
-                        egui::RichText::new("편집").font(theme::regular(13.0)),
+                        egui::RichText::new("편집").font(theme::regular(theme::MENU)),
                         |ui| {
                         menu_style(ui);
                         let edit_enabled = self.task.is_none()
@@ -1162,13 +1162,13 @@ impl App {
                             && (!self.selected_files.is_empty() || self.selected.is_some());
                         let rename_enabled = edit_enabled && self.selected_files.len() == 1;
                         if ui
-                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(13.0))))
+                            .add_enabled(edit_enabled, egui::Button::new(egui::RichText::new("삭제 (Del)").font(theme::regular(theme::MENU))))
                             .clicked()
                         {
                             delete_clicked = true;
                         }
                         if ui
-                            .add_enabled(rename_enabled, egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(13.0))))
+                            .add_enabled(rename_enabled, egui::Button::new(egui::RichText::new("이름변경... (F2)").font(theme::regular(theme::MENU))))
                             .clicked()
                         {
                             rename_clicked = true;
@@ -1176,13 +1176,13 @@ impl App {
                     });
 
                     ui.menu_button(
-                        egui::RichText::new("보기").font(theme::regular(13.0)),
+                        egui::RichText::new("보기").font(theme::regular(theme::MENU)),
                         |ui| {
                         menu_style(ui);
                         if ui
                             .add_enabled(
                                 self.archive.is_some() && !self.current_folder.is_empty(),
-                                egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(13.0))),
+                                egui::Button::new(egui::RichText::new("상위 폴더").font(theme::regular(theme::MENU))),
                             )
                             .clicked()
                         {
@@ -1191,14 +1191,14 @@ impl App {
                         if ui
                             .add_enabled(
                                 self.archive.is_some() && !self.current_folder.is_empty(),
-                                egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(13.0))),
+                                egui::Button::new(egui::RichText::new("처음으로").font(theme::regular(theme::MENU))),
                             )
                             .clicked()
                         {
                             root_clicked = true;
                         }
                         if ui
-                            .add_enabled(self.archive.is_some(), egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(13.0))))
+                            .add_enabled(self.archive.is_some(), egui::Button::new(egui::RichText::new("새로고침 (F5)").font(theme::regular(theme::MENU))))
                             .clicked()
                         {
                             refresh_clicked = true;
@@ -1206,10 +1206,10 @@ impl App {
                     });
 
                     ui.menu_button(
-                        egui::RichText::new("도움말").font(theme::regular(13.0)),
+                        egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
                         |ui| {
                         menu_style(ui);
-                        if ui.button(egui::RichText::new("정보").font(theme::regular(13.0))).clicked() {
+                        if ui.button(egui::RichText::new("정보").font(theme::regular(theme::MENU))).clicked() {
                             info_clicked = true;
                         }
                     });
@@ -1290,7 +1290,7 @@ impl App {
                     if !summary.is_empty() {
                         ui.label(
                             egui::RichText::new(&summary)
-                                .font(theme::regular(12.0))
+                                .font(theme::regular(theme::CAPTION))
                                 .color(theme::text_muted()),
                         );
                     }
@@ -1299,7 +1299,7 @@ impl App {
                         ui.separator();
                         ui.label(
                             egui::RichText::new(format!("{}개 선택", self.selected_files.len()))
-                                .font(theme::regular(12.0))
+                                .font(theme::regular(theme::CAPTION))
                                 .color(theme::PRIMARY),
                         );
                     }
@@ -1310,7 +1310,7 @@ impl App {
                         }
                         ui.label(
                             egui::RichText::new(&self.status)
-                                .font(theme::regular(12.0))
+                                .font(theme::regular(theme::CAPTION))
                                 .color(
                                     if self.status.starts_with("풀기 완료")
                                         || self.status.starts_with("압축 완료")
@@ -1407,7 +1407,7 @@ impl App {
                     .inner_margin(egui::Margin::symmetric(8, 6)),
             )
             .show(ui, |ui| {
-                ui.label(theme::strong("폴더", 13.0));
+                ui.label(theme::strong("폴더", theme::MENU));
                 ui.separator();
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])
@@ -1467,7 +1467,7 @@ impl App {
                         ui.add_space(40.0);
                         ui.label(
                             egui::RichText::new("빈 폴더")
-                                .font(theme::regular(13.0))
+                                .font(theme::regular(theme::MENU))
                                 .color(theme::text_muted()),
                         );
                     });
@@ -1517,16 +1517,16 @@ impl App {
                         .column(Column::exact(110.0))
                         .header(26.0, |mut header| {
                             header.col(|ui| {
-                                ui.label(theme::strong("이름", 13.0));
+                                ui.label(theme::strong("이름", theme::MENU));
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("크기", 13.0));
+                                ui.label(theme::strong("크기", theme::MENU));
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("압축 크기", 13.0));
+                                ui.label(theme::strong("압축 크기", theme::MENU));
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("수정일", 13.0));
+                                ui.label(theme::strong("수정일", theme::MENU));
                             });
                         })
                         .body(|body| {
@@ -1541,7 +1541,7 @@ impl App {
                                             draw_icon_at(ui, IconKind::Up, icon_center_y);
                                             ui.label(
                                                 egui::RichText::new("..")
-                                                    .font(theme::regular(13.0)),
+                                                    .font(theme::regular(theme::MENU)),
                                             );
                                         });
                                     });
@@ -1595,7 +1595,7 @@ impl App {
                                                 .painter()
                                                 .layout_no_wrap(
                                                     rename_text.clone(),
-                                                    theme::regular(13.0),
+                                                    theme::regular(theme::MENU),
                                                     theme::text(),
                                                 )
                                                 .size()
@@ -1634,7 +1634,7 @@ impl App {
                                                 text_rect,
                                                 egui::TextEdit::singleline(&mut rename_text)
                                                     .id(edit_id)
-                                                    .font(theme::regular(13.0))
+                                                    .font(theme::regular(theme::MENU))
                                                     .margin(egui::Margin::same(0))
                                                     .align(egui::Align2::LEFT_CENTER)
                                                     .min_size(egui::vec2(
@@ -1678,7 +1678,7 @@ impl App {
                                             let available = (row_rect.right() - name_left).max(8.0);
                                             let galley = egui::WidgetText::from(
                                                 egui::RichText::new(item.display_name())
-                                                    .font(theme::regular(13.0)),
+                                                    .font(theme::regular(theme::MENU)),
                                             )
                                             .into_galley(
                                                 ui,
@@ -1748,19 +1748,19 @@ impl App {
                                 row.col(|ui| {
                                     ui.label(
                                         egui::RichText::new(item.size_text())
-                                            .font(theme::regular(13.0)),
+                                            .font(theme::regular(theme::MENU)),
                                     );
                                 });
                                 row.col(|ui| {
                                     ui.label(
                                         egui::RichText::new(item.compressed_text())
-                                            .font(theme::regular(13.0)),
+                                            .font(theme::regular(theme::MENU)),
                                     );
                                 });
                                 row.col(|ui| {
                                     ui.label(
                                         egui::RichText::new(&item.modified)
-                                            .font(theme::regular(12.0))
+                                            .font(theme::regular(theme::CAPTION))
                                             .color(theme::text_muted()),
                                     );
                                 });
@@ -1950,11 +1950,11 @@ impl App {
         let mut open_clicked = false;
         ui.vertical_centered(|ui| {
             ui.add_space(90.0);
-            ui.label(theme::strong("ZIP 또는 7z 파일을 열어 주세요", 18.0));
+            ui.label(theme::strong("ZIP 또는 7z 파일을 열어 주세요", theme::H3));
             ui.add_space(6.0);
             ui.label(
                 egui::RichText::new("풀기는 이 창에서, 압축은 탐색기 우클릭으로")
-                    .font(theme::regular(13.0))
+                    .font(theme::regular(theme::MENU))
                     .color(theme::text_muted()),
             );
             ui.add_space(18.0);
@@ -2117,7 +2117,7 @@ impl App {
                 ui.label(message);
                 ui.label(
                     egui::RichText::new("원본 ZIP 파일이 다시 작성됩니다.")
-                        .font(theme::regular(13.0))
+                        .font(theme::regular(theme::MENU))
                         .color(theme::text_muted()),
                 );
                 ui.add_space(10.0);
@@ -2165,10 +2165,10 @@ impl App {
             .show(ctx, |ui| {
                 if self.settings_info {
                     ui.add_space(4.0);
-                    ui.label(theme::strong("DoleunZip", 15.0));
+                    ui.label(theme::strong("DoleunZip", theme::BODY));
                     ui.label(
                         egui::RichText::new(format!("VERSION {}", env!("CARGO_PKG_VERSION")))
-                            .font(theme::regular(13.0)),
+                            .font(theme::regular(theme::MENU)),
                     );
                     ui.hyperlink_to(
                         "https://github.com/Doleun/DoleunZip",
@@ -2176,18 +2176,18 @@ impl App {
                     );
                     ui.label(
                         egui::RichText::new("Pretendard · SIL Open Font License 1.1")
-                            .font(theme::regular(12.0))
+                            .font(theme::regular(theme::CAPTION))
                             .color(theme::text_muted()),
                     );
                 } else {
-                    ui.label(theme::strong("테마", 15.0));
+                    ui.label(theme::strong("테마", theme::BODY));
                 ui.add_space(6.0);
                 let mut mode = self.settings.theme;
                 egui::ComboBox::from_id_salt("theme_mode")
-                    .selected_text(egui::RichText::new(theme_label(mode)).font(theme::regular(13.0)))
+                    .selected_text(egui::RichText::new(theme_label(mode)).font(theme::regular(theme::MENU)))
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut mode, ThemeMode::Light, egui::RichText::new("라이트").font(theme::regular(13.0)));
-                        ui.selectable_value(&mut mode, ThemeMode::Dark, egui::RichText::new("다크").font(theme::regular(13.0)));
+                        ui.selectable_value(&mut mode, ThemeMode::Light, egui::RichText::new("라이트").font(theme::regular(theme::MENU)));
+                        ui.selectable_value(&mut mode, ThemeMode::Dark, egui::RichText::new("다크").font(theme::regular(theme::MENU)));
                     });
                 if mode != self.settings.theme {
                     self.settings.theme = mode;
@@ -2198,14 +2198,14 @@ impl App {
                 ui.add_space(12.0);
                 ui.separator();
                 ui.add_space(8.0);
-                ui.label(theme::strong("탐색기", 15.0));
+                ui.label(theme::strong("탐색기", theme::BODY));
                 ui.add_space(6.0);
 
                 let mut shell_menu = self.settings.shell_menu;
                 if ui
                     .checkbox(
                         &mut shell_menu,
-                        egui::RichText::new("우클릭 메뉴 (여기에 풀기 · DoleunZip으로 압축 · 폴더명으로 압축)").font(theme::regular(13.0)),
+                        egui::RichText::new("우클릭 메뉴 (여기에 풀기 · DoleunZip으로 압축 · 폴더명으로 압축)").font(theme::regular(theme::MENU)),
                     )
                     .changed()
                 {
@@ -2233,13 +2233,13 @@ impl App {
                     } else {
                         "현재 등록 안 됨"
                     })
-                    .font(theme::regular(12.0))
+                    .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
                 );
 
                 ui.add_space(8.0);
                 let mut association = self.settings.zip_association;
-                if ui.checkbox(&mut association, egui::RichText::new(".zip 파일 연결").font(theme::regular(13.0))).changed() {
+                if ui.checkbox(&mut association, egui::RichText::new(".zip 파일 연결").font(theme::regular(theme::MENU))).changed() {
                     let result = if association {
                         std::env::current_exe()
                             .map_err(|error| format!("실행 파일 경로를 찾지 못했습니다: {error}"))
@@ -2264,19 +2264,19 @@ impl App {
                     } else {
                         "현재 연결 안 됨"
                     })
-                    .font(theme::regular(12.0))
+                    .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
                 );
 
                 ui.add_space(12.0);
                 ui.separator();
                 ui.add_space(8.0);
-                ui.label(theme::strong("업데이트", 15.0));
+                ui.label(theme::strong("업데이트", theme::BODY));
                 ui.add_space(6.0);
 
                 let mut update_check = self.settings.update_check;
                 if ui
-                    .checkbox(&mut update_check, egui::RichText::new("시작할 때 업데이트 확인").font(theme::regular(13.0)))
+                    .checkbox(&mut update_check, egui::RichText::new("시작할 때 업데이트 확인").font(theme::regular(theme::MENU)))
                     .changed()
                 {
                     self.settings.update_check = update_check;
@@ -2286,7 +2286,7 @@ impl App {
                 ui.horizontal(|ui| {
                     let busy = self.update.is_checking() || self.update.is_downloading();
                     if ui
-                        .add_enabled(!busy, egui::Button::new(egui::RichText::new("지금 확인").font(theme::regular(13.0))))
+                        .add_enabled(!busy, egui::Button::new(egui::RichText::new("지금 확인").font(theme::regular(theme::MENU))))
                         .clicked()
                     {
                         self.settings.last_update_check = update::now_secs();
@@ -2295,7 +2295,7 @@ impl App {
                     }
                     ui.label(
                         egui::RichText::new(format!("현재 버전 {}", env!("CARGO_PKG_VERSION")))
-                            .font(theme::regular(13.0))
+                            .font(theme::regular(theme::MENU))
                             .color(theme::text_muted()),
                     );
                 });
@@ -2303,7 +2303,7 @@ impl App {
                 if let Some(status) = self.update.settings_status() {
                     ui.label(
                         egui::RichText::new(status)
-                            .font(theme::regular(12.0))
+                            .font(theme::regular(theme::CAPTION))
                             .color(theme::text_muted()),
                     );
                 }
@@ -2394,10 +2394,10 @@ impl App {
 
         if let Some((verb, target, overall, entry, elapsed, total, entry_name)) = task_info {
             ui.horizontal(|ui| {
-                ui.label(theme::strong(&format!("{verb} 중"), 15.0));
+                ui.label(theme::strong(&format!("{verb} 중"), theme::BODY));
                 let label = egui::Label::new(
                     egui::RichText::new(&target)
-                        .font(theme::regular(14.0))
+                        .font(theme::regular(theme::BODY))
                         .color(theme::text()),
                 )
                 .truncate();
@@ -2410,7 +2410,7 @@ impl App {
                 ui.add_space(6.0);
                 let label = egui::Label::new(
                     egui::RichText::new(&entry_name)
-                        .font(theme::regular(12.0))
+                        .font(theme::regular(theme::CAPTION))
                         .color(theme::text_muted()),
                 )
                 .truncate();
@@ -2427,7 +2427,7 @@ impl App {
                 }
             });
         } else if let Some(error) = &self.error {
-            ui.label(theme::strong("작업을 마치지 못했습니다", 15.0));
+            ui.label(theme::strong("작업을 마치지 못했습니다", theme::BODY));
             ui.add_space(8.0);
             ui.colored_label(theme::DANGER, error);
             ui.add_space(12.0);
@@ -2440,11 +2440,11 @@ impl App {
                 }
             });
         } else if self.compact_done {
-            ui.label(theme::strong(&self.status, 15.0));
+            ui.label(theme::strong(&self.status, theme::BODY));
             ui.add_space(8.0);
             ui.label(
                 egui::RichText::new("잠시 후 창이 닫힙니다.")
-                    .font(theme::regular(12.0))
+                    .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
             );
             ui.add_space(12.0);
@@ -2739,7 +2739,7 @@ fn draw_folder_tree(
             if ui
                 .selectable_label(
                     current.is_empty(),
-                    egui::RichText::new(root_label).font(theme::regular(13.0)),
+                    egui::RichText::new(root_label).font(theme::regular(theme::MENU)),
                 )
                 .clicked()
             {
@@ -2780,7 +2780,7 @@ fn draw_folder_tree(
         if ui
             .selectable_label(
                 current == node.path,
-                egui::RichText::new(&node.name).font(theme::regular(13.0)),
+                egui::RichText::new(&node.name).font(theme::regular(theme::MENU)),
             )
             .clicked()
         {
@@ -2800,7 +2800,7 @@ fn draw_folder_tree(
 fn menu_style(ui: &mut egui::Ui) {
     ui.style_mut()
         .text_styles
-        .insert(egui::TextStyle::Button, theme::regular(13.0));
+        .insert(egui::TextStyle::Button, theme::regular(theme::MENU));
     ui.set_min_width(180.0);
     ui.spacing_mut().button_padding = egui::vec2(10.0, 5.0);
     ui.spacing_mut().interact_size.y = 26.0;
@@ -2866,7 +2866,7 @@ fn compress_form(ui: &mut egui::Ui, dialog: &mut CompressDialog) -> (bool, bool)
 
     let field_width = (ui.available_width() - 24.0).max(220.0);
 
-    ui.label(theme::strong("압축 파일 이름", 13.0));
+    ui.label(theme::strong("압축 파일 이름", theme::MENU));
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut dialog.name)
@@ -2876,7 +2876,7 @@ fn compress_form(ui: &mut egui::Ui, dialog: &mut CompressDialog) -> (bool, bool)
     });
 
     ui.add_space(8.0);
-    ui.label(theme::strong("위치", 13.0));
+    ui.label(theme::strong("위치", theme::MENU));
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut dialog.location)
@@ -2987,7 +2987,7 @@ fn progress_rows(
     let width = ui.available_width();
 
     ui.horizontal(|ui| {
-        ui.label(theme::strong(&format!("{overall}%"), 14.0));
+        ui.label(theme::strong(&format!("{overall}%"), theme::BODY));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 egui::RichText::new(format!(
@@ -2995,7 +2995,7 @@ fn progress_rows(
                     format_duration(elapsed),
                     format_duration(total)
                 ))
-                .font(theme::regular(12.0))
+                .font(theme::regular(theme::CAPTION))
                 .color(theme::text_muted()),
             );
         });
@@ -3009,11 +3009,11 @@ fn progress_rows(
 
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        ui.label(theme::strong(&format!("{entry}%"), 14.0));
+        ui.label(theme::strong(&format!("{entry}%"), theme::BODY));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 egui::RichText::new(format!("남은 시간 {}", format_duration(remaining)))
-                    .font(theme::regular(12.0))
+                    .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
             );
         });
