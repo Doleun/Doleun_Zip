@@ -1475,11 +1475,11 @@ impl App {
         let mut cancel_clicked = false;
 
         egui::Panel::bottom("status")
-            .exact_size(34.0)
+            .exact_size(28.0)
             .frame(
                 egui::Frame::new()
                     .fill(theme::bg())
-                    .inner_margin(egui::Margin::symmetric(12, 4)),
+                    .inner_margin(egui::Margin::symmetric(12, 2)),
             )
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
@@ -1597,19 +1597,35 @@ impl App {
         let mut clicked_folder = None;
         egui::Panel::left("folder_tree")
             .resizable(true)
-            .default_size(210.0)
+            .default_size(260.0)
+            .min_size(240.0)
+            .max_size(280.0)
             .frame(
                 egui::Frame::new()
                     .fill(theme::sidebar())
-                    .inner_margin(egui::Margin::symmetric(8, 6)),
+                    .inner_margin(egui::Margin {
+                        left: 8,
+                        right: 8,
+                        top: 0,
+                        bottom: 0,
+                    }),
             )
             .show(ui, |ui| {
-                ui.label(theme::strong("폴더", theme::MENU));
-                ui.separator();
+                ui.add_space(2.0);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(ui.available_width(), 32.0),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.label(
+                            theme::strong("폴더", theme::MENU).color(theme::text_muted()),
+                        );
+                    },
+                );
+                ui.add_space(1.0);
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        ui.spacing_mut().interact_size.y = 24.0;
+                        ui.spacing_mut().interact_size.y = 30.0;
                         ui.spacing_mut().item_spacing = egui::vec2(4.0, 1.0);
                         ui.spacing_mut().indent = 14.0;
                         if let Some(tree) = &self.folder_tree {
@@ -1712,22 +1728,31 @@ impl App {
                         .column(Column::exact(90.0))
                         .column(Column::exact(90.0))
                         .column(Column::exact(110.0))
-                        .header(26.0, |mut header| {
+                        .header(32.0, |mut header| {
                             header.col(|ui| {
-                                ui.label(theme::strong("이름", theme::MENU));
+                                ui.label(
+                                    theme::strong("이름", theme::MENU).color(theme::text_muted()),
+                                );
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("크기", theme::MENU));
+                                ui.label(
+                                    theme::strong("크기", theme::MENU).color(theme::text_muted()),
+                                );
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("압축 크기", theme::MENU));
+                                ui.label(
+                                    theme::strong("압축 크기", theme::MENU)
+                                        .color(theme::text_muted()),
+                                );
                             });
                             header.col(|ui| {
-                                ui.label(theme::strong("수정일", theme::MENU));
+                                ui.label(
+                                    theme::strong("수정일", theme::MENU).color(theme::text_muted()),
+                                );
                             });
                         })
                         .body(|body| {
-                            body.rows(24.0, rows.len() + usize::from(show_parent), |mut row| {
+                            body.rows(34.0, rows.len() + usize::from(show_parent), |mut row| {
                                 let index = row.index();
                                 if show_parent && index == 0 {
                                     row.col(|ui| {
@@ -3051,24 +3076,42 @@ fn draw_folder_tree(
     let open = expanded.contains(&node.path);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let arrow = if has_children {
-            if open { "▾" } else { "▸" }
-        } else {
-            " "
-        };
-        if ui
-            .add_enabled(
-                has_children,
-                egui::Button::new(egui::RichText::new(arrow).size(11.0))
-                    .frame(false)
-                    .small(),
-            )
-            .clicked()
-        {
-            if open {
-                expanded.remove(&node.path);
+        let (arrow_rect, arrow_response) = ui.allocate_exact_size(
+            egui::vec2(16.0, 16.0),
+            if has_children {
+                egui::Sense::click()
             } else {
-                expanded.insert(node.path.clone());
+                egui::Sense::hover()
+            },
+        );
+        if has_children {
+            let color = if arrow_response.hovered() {
+                theme::text()
+            } else {
+                theme::text_muted()
+            };
+            let stroke = egui::Stroke::new(1.5, color);
+            let center = arrow_rect.center();
+            let points = if open {
+                vec![
+                    egui::pos2(center.x - 4.0, center.y - 2.0),
+                    egui::pos2(center.x, center.y + 2.0),
+                    egui::pos2(center.x + 4.0, center.y - 2.0),
+                ]
+            } else {
+                vec![
+                    egui::pos2(center.x - 2.0, center.y - 4.0),
+                    egui::pos2(center.x + 2.0, center.y),
+                    egui::pos2(center.x - 2.0, center.y + 4.0),
+                ]
+            };
+            ui.painter().add(egui::Shape::line(points, stroke));
+            if arrow_response.clicked() {
+                if open {
+                    expanded.remove(&node.path);
+                } else {
+                    expanded.insert(node.path.clone());
+                }
             }
         }
         draw_icon(ui, IconKind::Folder);

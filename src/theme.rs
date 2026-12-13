@@ -212,6 +212,18 @@ fn configure_style(style: &mut egui::Style) {
     style.spacing.item_spacing = egui::vec2(8.0, 4.0);
     style.spacing.button_padding = egui::vec2(10.0, 5.0);
     style.spacing.interact_size.y = 28.0;
+    style.spacing.scroll.floating = true;
+    style.spacing.scroll.bar_width = 8.0;
+    style.spacing.scroll.floating_width = 4.0;
+    style.spacing.scroll.floating_allocated_width = 0.0;
+    style.spacing.scroll.bar_inner_margin = 2.0;
+    style.spacing.scroll.bar_outer_margin = 2.0;
+    style.spacing.scroll.dormant_background_opacity = 0.0;
+    style.spacing.scroll.active_background_opacity = 0.0;
+    style.spacing.scroll.interact_background_opacity = 0.0;
+    style.spacing.scroll.dormant_handle_opacity = 0.35;
+    style.spacing.scroll.active_handle_opacity = 0.6;
+    style.spacing.scroll.interact_handle_opacity = 0.8;
     style.text_styles = [
         (egui::TextStyle::Heading, semibold(H3)),
         (egui::TextStyle::Body, regular(BODY)),
@@ -282,6 +294,7 @@ fn visuals(dark: bool) -> egui::Visuals {
     visuals.window_fill = surface;
     visuals.extreme_bg_color = input;
     visuals.faint_bg_color = surface_2;
+    visuals.table.hovered_row_fill = Some(surface_2);
     visuals.window_stroke = egui::Stroke::new(1.0, border);
     visuals.selection.bg_fill = selection;
     visuals.selection.stroke = egui::Stroke::new(1.0, selection_text);
@@ -298,8 +311,8 @@ fn visuals(dark: bool) -> egui::Visuals {
     visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, text);
     visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(8);
 
-    visuals.widgets.hovered.bg_fill = primary_soft;
-    visuals.widgets.hovered.weak_bg_fill = primary_soft;
+    visuals.widgets.hovered.bg_fill = surface_2;
+    visuals.widgets.hovered.weak_bg_fill = surface_2;
     visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, primary_hover);
     visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, text);
     visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(8);
