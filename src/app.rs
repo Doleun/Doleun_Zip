@@ -1300,7 +1300,7 @@ impl App {
                         ui.label(
                             egui::RichText::new(format!("{}개 선택", self.selected_files.len()))
                                 .font(theme::regular(theme::CAPTION))
-                                .color(theme::PRIMARY),
+                                .color(theme::primary()),
                         );
                     }
 
@@ -1315,7 +1315,7 @@ impl App {
                                     if self.status.starts_with("풀기 완료")
                                         || self.status.starts_with("압축 완료")
                                     {
-                                        theme::SUCCESS
+                                        theme::success()
                                     } else {
                                         theme::text()
                                     },
@@ -1373,11 +1373,11 @@ impl App {
 
         if self.archive.is_none() {
             egui::CentralPanel::default()
-                .frame(egui::Frame::new().fill(theme::surface()))
+                .frame(egui::Frame::new().fill(theme::bg()))
                 .show(ui, |ui| {
                     if let Some(error) = &self.error {
                         ui.horizontal(|ui| {
-                            ui.colored_label(theme::DANGER, format!("오류: {error}"));
+                            ui.colored_label(theme::danger(), format!("오류: {error}"));
                             ui.with_layout(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
@@ -1403,7 +1403,7 @@ impl App {
             .default_size(210.0)
             .frame(
                 egui::Frame::new()
-                    .fill(theme::bg())
+                    .fill(theme::sidebar())
                     .inner_margin(egui::Margin::symmetric(8, 6)),
             )
             .show(ui, |ui| {
@@ -1439,11 +1439,11 @@ impl App {
         }
 
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(theme::surface()))
+            .frame(egui::Frame::new().fill(theme::bg()))
             .show(ui, |ui| {
                 if let Some(error) = &self.error {
                     ui.horizontal(|ui| {
-                        ui.colored_label(theme::DANGER, format!("오류: {error}"));
+                        ui.colored_label(theme::danger(), format!("오류: {error}"));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if ui.small_button("닫기").clicked() {
                                 clear_error = true;
@@ -1627,7 +1627,7 @@ impl App {
                                             painter.rect_stroke(
                                                 edit_rect,
                                                 egui::CornerRadius::same(2),
-                                                egui::Stroke::new(1.0, theme::PRIMARY),
+                                                egui::Stroke::new(1.0, theme::primary()),
                                                 egui::StrokeKind::Inside,
                                             );
                                             let response = ui.put(
@@ -1704,10 +1704,28 @@ impl App {
                                                 name_left,
                                                 row_rect.center().y - galley.size().y / 2.0,
                                             );
+                                            let current_file = item
+                                                .entry_index
+                                                .is_some_and(|index| self.selected == Some(index));
+                                            if current_file {
+                                                ui.painter().rect_filled(
+                                                    egui::Rect::from_min_size(
+                                                        row_rect.min,
+                                                        egui::vec2(2.0, row_rect.height()),
+                                                    ),
+                                                    0.0,
+                                                    theme::primary(),
+                                                );
+                                            }
+                                            let name_color = if current_file {
+                                                theme::primary()
+                                            } else {
+                                                theme::text()
+                                            };
                                             ui.painter().galley(
                                                 text_pos,
                                                 galley,
-                                                theme::text(),
+                                                name_color,
                                             );
 
                                             if !dialogs_open && response.clicked() {
@@ -2027,7 +2045,7 @@ impl App {
                         .desired_width(300.0),
                 );
                 if let Some(error) = &self.password.error {
-                    ui.colored_label(theme::DANGER, error);
+                    ui.colored_label(theme::danger(), error);
                 }
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
@@ -2308,7 +2326,7 @@ impl App {
                     );
                 }
                 if let Some(error) = self.update.error() {
-                    ui.colored_label(theme::DANGER, error);
+                    ui.colored_label(theme::danger(), error);
                 }
             }
         });
@@ -2429,7 +2447,7 @@ impl App {
         } else if let Some(error) = &self.error {
             ui.label(theme::strong("작업을 마치지 못했습니다", theme::BODY));
             ui.add_space(8.0);
-            ui.colored_label(theme::DANGER, error);
+            ui.colored_label(theme::danger(), error);
             ui.add_space(12.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
@@ -2599,7 +2617,7 @@ fn paint_icon(painter: &egui::Painter, rect: egui::Rect, kind: IconKind) {
     let muted = theme::text_muted();
     let stroke = egui::Stroke::new(1.0, muted);
     let fill = theme::surface_2();
-    let accent = theme::PRIMARY;
+    let accent = theme::primary();
 
     match kind {
         IconKind::Folder => {
@@ -2617,14 +2635,14 @@ fn paint_icon(painter: &egui::Painter, rect: egui::Rect, kind: IconKind) {
                 sw: 0,
                 se: 0,
             };
-            painter.rect_filled(tab, tab_radius, theme::PRIMARY_SOFT);
+            painter.rect_filled(tab, tab_radius, theme::primary_soft());
             painter.rect_stroke(
                 tab,
                 tab_radius,
                 egui::Stroke::new(1.0, accent),
                 egui::StrokeKind::Inside,
             );
-            painter.rect_filled(body, egui::CornerRadius::same(2), theme::PRIMARY_SOFT);
+            painter.rect_filled(body, egui::CornerRadius::same(2), theme::primary_soft());
             painter.rect_stroke(
                 body,
                 egui::CornerRadius::same(2),
@@ -2940,7 +2958,7 @@ fn compress_form(ui: &mut egui::Ui, dialog: &mut CompressDialog) -> (bool, bool)
 
     if let Some(error) = &dialog.error {
         ui.add_space(4.0);
-        ui.colored_label(theme::DANGER, error);
+        ui.colored_label(theme::danger(), error);
     }
 
     ui.add_space(12.0);
@@ -3004,7 +3022,7 @@ fn progress_rows(
         egui::ProgressBar::new(f32::from(overall) / 100.0)
             .desired_width(width)
             .desired_height(18.0)
-            .fill(theme::SUCCESS),
+            .fill(theme::success()),
     );
 
     ui.add_space(8.0);
@@ -3022,7 +3040,7 @@ fn progress_rows(
         egui::ProgressBar::new(f32::from(entry) / 100.0)
             .desired_width(width)
             .desired_height(18.0)
-            .fill(theme::SUCCESS),
+            .fill(theme::success()),
     );
 }
 

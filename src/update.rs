@@ -560,7 +560,7 @@ impl UpdateController {
                             .color(theme::text_muted()),
                     );
                 } else if let Some(error) = &self.error {
-                    ui.colored_label(theme::DANGER, error);
+                    ui.colored_label(theme::danger(), error);
                 }
 
                 ui.add_space(10.0);

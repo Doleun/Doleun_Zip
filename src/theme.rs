@@ -16,6 +16,8 @@ pub const PRIMARY_HOVER: egui::Color32 = egui::Color32::from_rgb(0x1D, 0x4E, 0xD
 pub const PRIMARY_SOFT: egui::Color32 = egui::Color32::from_rgb(0xDB, 0xEA, 0xFE);
 pub const SUCCESS: egui::Color32 = egui::Color32::from_rgb(0x16, 0xA3, 0x4A);
 pub const DANGER: egui::Color32 = egui::Color32::from_rgb(0xDC, 0x26, 0x26);
+pub const WARNING: egui::Color32 = egui::Color32::from_rgb(0xF5, 0x9B, 0x0B);
+pub const INFO: egui::Color32 = egui::Color32::from_rgb(0x0E, 0xA5, 0xE9);
 
 static DARK_MODE: AtomicBool = AtomicBool::new(false);
 
@@ -47,7 +49,7 @@ pub fn text() -> egui::Color32 {
 
 pub fn text_muted() -> egui::Color32 {
     if is_dark() {
-        DARK_TEXT_MUTED
+        egui::Color32::from_rgba_unmultiplied(255, 255, 255, 153)
     } else {
         TEXT_MUTED
     }
@@ -57,15 +59,90 @@ pub fn is_dark() -> bool {
     DARK_MODE.load(Ordering::Relaxed)
 }
 
-const DARK_BG: egui::Color32 = egui::Color32::from_rgb(0x0F, 0x11, 0x15);
-const DARK_SURFACE: egui::Color32 = egui::Color32::from_rgb(0x17, 0x1A, 0x20);
-const DARK_SURFACE_2: egui::Color32 = egui::Color32::from_rgb(0x1F, 0x23, 0x2B);
-const DARK_TEXT: egui::Color32 = egui::Color32::from_rgb(0xE8, 0xEA, 0xED);
-const DARK_TEXT_MUTED: egui::Color32 = egui::Color32::from_rgb(0x9A, 0xA0, 0xA6);
-const DARK_BORDER: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x2F, 0x37);
-const DARK_PRIMARY: egui::Color32 = egui::Color32::from_rgb(0x60, 0xA5, 0xFA);
-const DARK_PRIMARY_HOVER: egui::Color32 = egui::Color32::from_rgb(0x93, 0xC5, 0xFD);
-const DARK_PRIMARY_SOFT: egui::Color32 = egui::Color32::from_rgb(0x1E, 0x3A, 0x5F);
+pub fn sidebar() -> egui::Color32 {
+    if is_dark() { DARK_SIDEBAR } else { BG }
+}
+
+#[allow(dead_code)]
+pub fn input() -> egui::Color32 {
+    if is_dark() { DARK_INPUT } else { SURFACE_2 }
+}
+
+#[allow(dead_code)]
+pub fn text_faint() -> egui::Color32 {
+    if is_dark() {
+        egui::Color32::from_rgba_unmultiplied(255, 255, 255, 102)
+    } else {
+        TEXT_MUTED
+    }
+}
+
+#[allow(dead_code)]
+pub fn selection() -> egui::Color32 {
+    if is_dark() {
+        egui::Color32::from_rgba_unmultiplied(94, 161, 255, 51)
+    } else {
+        PRIMARY_SOFT
+    }
+}
+
+#[allow(dead_code)]
+pub fn selection_text() -> egui::Color32 {
+    if is_dark() {
+        egui::Color32::from_rgba_unmultiplied(255, 255, 255, 204)
+    } else {
+        TEXT
+    }
+}
+
+pub fn primary() -> egui::Color32 {
+    if is_dark() { DARK_PRIMARY } else { PRIMARY }
+}
+
+#[allow(dead_code)]
+pub fn primary_hover() -> egui::Color32 {
+    if is_dark() { DARK_PRIMARY_HOVER } else { PRIMARY_HOVER }
+}
+
+pub fn primary_soft() -> egui::Color32 {
+    if is_dark() {
+        egui::Color32::from_rgba_unmultiplied(94, 161, 255, 51)
+    } else {
+        PRIMARY_SOFT
+    }
+}
+
+pub fn success() -> egui::Color32 {
+    if is_dark() { DARK_SUCCESS } else { SUCCESS }
+}
+
+pub fn danger() -> egui::Color32 {
+    if is_dark() { DARK_DANGER } else { DANGER }
+}
+
+#[allow(dead_code)]
+pub fn warning() -> egui::Color32 {
+    if is_dark() { DARK_WARNING } else { WARNING }
+}
+
+#[allow(dead_code)]
+pub fn info() -> egui::Color32 {
+    if is_dark() { DARK_INFO } else { INFO }
+}
+
+const DARK_BG: egui::Color32 = egui::Color32::from_rgb(0x16, 0x18, 0x1A);
+const DARK_SURFACE: egui::Color32 = egui::Color32::from_rgb(0x1E, 0x21, 0x24);
+const DARK_SURFACE_2: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x2E, 0x32);
+const DARK_SIDEBAR: egui::Color32 = egui::Color32::from_rgb(0x12, 0x14, 0x16);
+const DARK_INPUT: egui::Color32 = egui::Color32::from_rgb(0x0E, 0x10, 0x12);
+const DARK_TEXT: egui::Color32 = egui::Color32::from_rgb(0xFF, 0xFF, 0xFF);
+const DARK_BORDER: egui::Color32 = egui::Color32::from_rgb(0x2A, 0x2E, 0x32);
+const DARK_PRIMARY: egui::Color32 = egui::Color32::from_rgb(0x5E, 0xA1, 0xFF);
+const DARK_PRIMARY_HOVER: egui::Color32 = egui::Color32::from_rgb(0x45, 0x85, 0xE6);
+const DARK_SUCCESS: egui::Color32 = egui::Color32::from_rgb(0x5E, 0xFF, 0x6C);
+const DARK_WARNING: egui::Color32 = egui::Color32::from_rgb(0xFF, 0xBD, 0x5E);
+const DARK_DANGER: egui::Color32 = egui::Color32::from_rgb(0xFF, 0x6E, 0x5E);
+const DARK_INFO: egui::Color32 = egui::Color32::from_rgb(0x5E, 0xF1, 0xFF);
 
 pub fn apply(ctx: &egui::Context, mode: ThemeMode) {
     DARK_MODE.store(mode == ThemeMode::Dark, Ordering::Relaxed);
@@ -146,32 +223,53 @@ fn configure_style(style: &mut egui::Style) {
 }
 
 fn visuals(dark: bool) -> egui::Visuals {
-    let (bg, surface, surface_2, text, muted, border, primary, primary_hover, primary_soft) =
-        if dark {
-            (
-                DARK_BG,
-                DARK_SURFACE,
-                DARK_SURFACE_2,
-                DARK_TEXT,
-                DARK_TEXT_MUTED,
-                DARK_BORDER,
-                DARK_PRIMARY,
-                DARK_PRIMARY_HOVER,
-                DARK_PRIMARY_SOFT,
-            )
-        } else {
-            (
-                BG,
-                SURFACE,
-                SURFACE_2,
-                TEXT,
-                TEXT_MUTED,
-                BORDER,
-                PRIMARY,
-                PRIMARY_HOVER,
-                PRIMARY_SOFT,
-            )
-        };
+    let (
+        bg,
+        surface,
+        surface_2,
+        input,
+        text,
+        muted,
+        border,
+        primary,
+        primary_hover,
+        primary_soft,
+        selection,
+        selection_text,
+        danger,
+    ) = if dark {
+        (
+            DARK_BG,
+            DARK_SURFACE,
+            DARK_SURFACE_2,
+            DARK_INPUT,
+            DARK_TEXT,
+            egui::Color32::from_rgba_unmultiplied(255, 255, 255, 153),
+            DARK_BORDER,
+            DARK_PRIMARY,
+            DARK_PRIMARY_HOVER,
+            egui::Color32::from_rgba_unmultiplied(94, 161, 255, 51),
+            egui::Color32::from_rgba_unmultiplied(94, 161, 255, 51),
+            egui::Color32::from_rgba_unmultiplied(255, 255, 255, 204),
+            DARK_DANGER,
+        )
+    } else {
+        (
+            BG,
+            SURFACE,
+            SURFACE_2,
+            SURFACE_2,
+            TEXT,
+            TEXT_MUTED,
+            BORDER,
+            PRIMARY,
+            PRIMARY_HOVER,
+            PRIMARY_SOFT,
+            PRIMARY_SOFT,
+            TEXT,
+            DANGER,
+        )
+    };
 
     let mut visuals = if dark {
         egui::Visuals::dark()
@@ -182,14 +280,13 @@ fn visuals(dark: bool) -> egui::Visuals {
     visuals.override_text_color = Some(text);
     visuals.panel_fill = bg;
     visuals.window_fill = surface;
-    visuals.extreme_bg_color = surface_2;
+    visuals.extreme_bg_color = input;
     visuals.faint_bg_color = surface_2;
     visuals.window_stroke = egui::Stroke::new(1.0, border);
-    visuals.selection.bg_fill = primary_soft;
-    visuals.selection.stroke =
-        egui::Stroke::new(3.0, egui::Color32::from_rgba_unmultiplied(37, 99, 235, 89));
+    visuals.selection.bg_fill = selection;
+    visuals.selection.stroke = egui::Stroke::new(1.0, selection_text);
     visuals.hyperlink_color = primary;
-    visuals.error_fg_color = DANGER;
+    visuals.error_fg_color = danger;
 
     visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, border);
     visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, muted);
