@@ -1007,6 +1007,10 @@ impl App {
             return;
         }
 
+        if !self.compact && ctx.input(|input| input.key_pressed(egui::Key::F5)) {
+            self.refresh_archive();
+        }
+
         if ctx.input(|input| input.key_pressed(egui::Key::F2)) {
             self.open_rename_dialog();
         }
