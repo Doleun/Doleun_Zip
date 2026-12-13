@@ -177,6 +177,9 @@ impl App {
             }
         }
 
+        #[cfg(windows)]
+        crate::titlebar::apply_current(settings.theme == ThemeMode::Dark);
+
         let mut app = Self {
             archive: None,
             entries: Vec::new(),

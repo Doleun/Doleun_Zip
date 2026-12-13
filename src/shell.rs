@@ -40,7 +40,7 @@ pub fn unregister_all() -> Result<(), String> {
     unregister_key(COMPRESS_VERB)?;
     unregister_key(COMPRESS_NOW_VERB)?;
     unregister_key(COMPRESS_NOW_LEGACY)?;
-    notify_shell_changed();
+    notify_shell_reset();
     Ok(())
 }
 
@@ -150,7 +150,7 @@ pub fn unregister_zip_association() -> Result<(), String> {
             }
         }
     }
-    notify_shell_changed();
+    notify_shell_reset();
     Ok(())
 }
 
@@ -175,6 +175,19 @@ fn notify_shell_changed() {
         );
     }
 
+    unsafe {
+        SHChangeNotify(
+            SHCNE_ASSOCCHANGED,
+            SHCNF_IDLIST | SHCNF_FLUSH,
+            std::ptr::null(),
+            std::ptr::null(),
+        );
+    }
+}
+
+fn notify_shell_reset() {
+    notify_shell_changed();
+
     #[link(name = "user32")]
     unsafe extern "system" {
         fn SendMessageTimeoutW(
@@ -189,13 +202,6 @@ fn notify_shell_changed() {
     }
 
     unsafe {
-        SHChangeNotify(
-            SHCNE_ASSOCCHANGED,
-            SHCNF_IDLIST | SHCNF_FLUSH,
-            std::ptr::null(),
-            std::ptr::null(),
-        );
-
         let associations: Vec<u16> = "Associations\0".encode_utf16().collect();
         let mut result: usize = 0;
         SendMessageTimeoutW(

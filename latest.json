@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.25",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.25/DoleunZip-0.4.25-setup.exe?v=f7d1e13a",
-    "sha256":  "f7d1e13a0d78a8d720af81a447e6d2412b4663b502b6036616b9c11d2f5a303f",
-    "notes":  "0.4.25: 제거 시 앱 종료·아이콘 갱신"
+    "version":  "0.4.26",
+    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.26/DoleunZip-0.4.26-setup.exe?v=24f7f808",
+    "sha256":  "24f7f8083c9bb8181535bc0908c17e7756c44d47546429a1a9dc927a569ad0b7",
+    "notes":  "0.4.26: 시작 타이틀바 회귀 수정"
 }

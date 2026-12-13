@@ -1,5 +1,5 @@
 ﻿#define MyAppName "DoleunZip"
-#define MyAppVersion "0.4.25"
+#define MyAppVersion "0.4.26"
 #define MyAppPublisher "Doleun"
 #define MyAppExeName "doleunzip.exe"
 
