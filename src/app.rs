@@ -1398,18 +1398,12 @@ impl App {
                             }
                         },
                     );
-                    ui.menu_button(
-                        egui::RichText::new("도움말").font(theme::regular(theme::MENU)),
-                        |ui| {
-                            menu_style(ui);
-                            if ui
-                                .button(egui::RichText::new("정보").font(theme::regular(theme::MENU)))
-                                .clicked()
-                            {
-                                info_clicked = true;
-                            }
-                        },
-                    );
+                    if ui
+                        .button(egui::RichText::new("정보").font(theme::regular(theme::MENU)))
+                        .clicked()
+                    {
+                        info_clicked = true;
+                    }
                 });
             });
 
