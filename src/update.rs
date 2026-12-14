@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use crate::theme;
 
 const DEFAULT_MANIFEST_URL: &str =
-    "https://raw.githubusercontent.com/Doleun/DoleunZip/main/latest.json";
+    "https://raw.githubusercontent.com/Doleun/Doleun_zip/main/latest.json";
 const CHECK_INTERVAL_SECS: u64 = 24 * 60 * 60;
 const MAX_DOWNLOAD_BYTES: u64 = 256 * 1024 * 1024;
 
@@ -87,7 +87,7 @@ fn manifest_urls() -> Vec<String> {
     }
     vec![
         DEFAULT_MANIFEST_URL.to_string(),
-        "https://cdn.jsdelivr.net/gh/Doleun/DoleunZip@main/latest.json".to_string(),
+        "https://cdn.jsdelivr.net/gh/Doleun/Doleun_zip@main/latest.json".to_string(),
     ]
 }
 
@@ -119,7 +119,7 @@ fn url_allowed(url: &str) -> bool {
     if test_endpoint() {
         url.starts_with("http://") || url.starts_with("https://")
     } else {
-        url.starts_with("https://github.com/Doleun/DoleunZip/releases/download/")
+        url.starts_with("https://github.com/Doleun/Doleun_zip/releases/download/")
     }
 }
 
@@ -610,7 +610,7 @@ mod tests {
     #[test]
     fn parses_manifest() {
         let manifest: Manifest = serde_json::from_str(
-            r#"{"version":"0.2.0","url":"https://github.com/Doleun/DoleunZip/releases/download/v0.2.0/DoleunZip-0.2.0-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes":"test"}"#,
+            r#"{"version":"0.2.0","url":"https://github.com/Doleun/Doleun_zip/releases/download/v0.2.0/DoleunZip-0.2.0-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes":"test"}"#,
         )
         .unwrap();
         assert_eq!(manifest.version, "0.2.0");

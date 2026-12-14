@@ -2,6 +2,14 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [0.4.28] - 2026-12-14
+
+### Changed
+
+- 저장소를 `Doleun_zip`으로 이사. 앱 이름은 `DoleunZip` 유지.
+- 업데이트 확인 주소·About 링크·릴리스 URL을 새 저장소로 변경.
+- 정책 문서를 `AGENTS.md`·`TODO.md`로 통합. 디자인 기준은 HQ `DESIGN.md`.
+
 ## [0.4.27] - 2026-12-13
 
 ### Changed

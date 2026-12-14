@@ -2409,8 +2409,8 @@ impl App {
                             .font(theme::regular(theme::MENU)),
                     );
                     ui.hyperlink_to(
-                        "https://github.com/Doleun/DoleunZip",
-                        "https://github.com/Doleun/DoleunZip",
+                        "https://github.com/Doleun/Doleun_zip",
+                        "https://github.com/Doleun/Doleun_zip",
                     );
                     ui.label(
                         egui::RichText::new("Pretendard · SIL Open Font License 1.1")

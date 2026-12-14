@@ -1,6 +1,6 @@
 {
-    "version":  "0.4.27",
-    "url":  "https://github.com/Doleun/DoleunZip/releases/download/v0.4.27/DoleunZip-0.4.27-setup.exe?v=552628fd",
-    "sha256":  "552628fdb43cb692eaf2bda53d3287e12979686582cd4661cf2747ced55536ad",
-    "notes":  "데스크톱 유틸 셸 1단계 — Integrated 타이틀바, 3줄 햄버거, 사이드바 260, 표 행 34, 상태바 28, 얇은 스크롤바"
+    "version": "0.4.28",
+    "url": "https://github.com/Doleun/Doleun_zip/releases/download/v0.4.28/DoleunZip-0.4.28-setup.exe?v=a9a22bac",
+    "sha256": "a9a22bac34dac71ba455ff56a89bf4dd5e40dfb0da1dcd590cc44ab7ec6904b4",
+    "notes": "저장소 이사: Doleun_zip"
 }

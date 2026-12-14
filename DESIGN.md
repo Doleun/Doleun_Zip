@@ -1,7 +1,7 @@
 # DoleunZip DESIGN
 
 > 최종 갱신: 2026-12-11
-> 공통 정체성: `design/IDENTITY.md` (허브 v1.3.2)
+> 공통 정체성: `../../Doleun-Rules/DESIGN.md`
 
 ## 0. 플랫폼 / 배포
 
@@ -11,17 +11,17 @@
   - 설치 위치: `%LOCALAPPDATA%\Programs\DoleunZip`
   - 설정: `%APPDATA%\DoleunZip\settings.json`
   - 레지스트리: `HKCU`만 사용. `HKLM`을 건드리지 않는다.
-- **레이아웃 패밀리**: B. 데스크톱 유틸 셸 (`design/LAYOUTS.md` · `design/DESKTOP.md`)
+- **레이아웃 패밀리**: B. 데스크톱 유틸 셸 (`../../Doleun-Rules/DESIGN.md` §4·§7)
 - **레퍼런스 1개**: **DoleunGroupware** (Linear풍)
 - **톤 / 밀도**: 차분하고 촘촘하게. 파랑 `#2563EB` 포인트, 회색 배경, 카드 최소화, 애니메이션 150ms 이하.
 - **폰트**: **Pretendard → system-ui**. 다른 폰트로 대체하지 않는다. Pretendard 파일을 앱에 포함한다.
-- **아이콘**: 오른쪽 아래 돌은 배지 (중심 790,790 · r150). 허브 `design/아이콘-가이드.md` 기준.
+- **아이콘**: 오른쪽 아래 돌은 배지 (중심 790,790 · r150). `../../Doleun-Rules/DESIGN.md` §8 기준.
   원본 `assets/icons/app-icon.svg`, accent Teal `#2A9D8F`, 16px 확인 완료.
 - **창 크롬**: **Integrated 타이틀바** 기본 (Native는 fallback). 햄버거는 최좌측, 경로는 중앙, 창 버튼은 우측. 앱 이름은 About·작업표시줄에만.
 - **About**: 설정 모달의 "정보" 섹션에 앱 이름 + `VERSION` + 저장소 주소.
 - **창 크기**: 기본 900×600, 최소 760×480. (미정 — M1에서 확정)
 
-> 색·타입 스케일·4px 간격·radius·컨트롤 높이·다크 모드·포커스 링은 `docs/specs/design-system.md` §0-1 고정 항목을 따른다.
+> 색·타입 스케일·4px 간격·radius·컨트롤 높이·다크 모드·포커스 링은 `../../Doleun-Rules/DESIGN.md` §1을 따른다.
 
 ## 1. 화면 / 흐름
 
@@ -231,4 +231,4 @@ installer/
 - [x] **백업·보존** — 설정뿐이라 백업 불필요.
 - [x] **배포 한도** — 없음 (개인용)
 - [x] **테스트 전략** — ZIP 한글·암호·ZIP64·분할·경로 탈출, 7z 풀기, 뷰어 캐시
-- [x] **UI 토큰** — `docs/specs/design-system.md`
+- [x] **UI 토큰** — `../../Doleun-Rules/DESIGN.md` §1
