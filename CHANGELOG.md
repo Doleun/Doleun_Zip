@@ -2,10 +2,11 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
-## [Unreleased] - 2026-12-15
+## [Unreleased]
 
 ### Changed
 
+- `scripts/release.ps1`: `VERSION`을 원본으로 `Cargo.toml` `version`·`installer\Doleun_Zip.iss` `MyAppVersion`을 동기화·검증하고 `latest.json`을 채운다.
 - 검사기(DESIGN.md 옛 이름 참조) 수정.
 - `scripts/release.ps1`: 새 설치파일 확인 후 다른 버전 설치파일을 지워 `dist`에 최신만 남긴다.
 - DESIGN·AGENTS·TODO 정리: 열린 질문 제거, 의존성 기준 `Cargo.toml`, RAR·About·구조·우클릭 메뉴 문서 반영.

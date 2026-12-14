@@ -134,7 +134,7 @@
 | .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip`, `.zip\OpenWithProgids`에 `Doleun_Zip.zip` | `"<exe>" "%1"` |
 | 앱 연결 | `HKCU\Software\Classes\Applications\doleun_zip.exe` (SupportedTypes `.zip`) | `"<exe>" "%1"` |
 
-- `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (100개 초과는 `AGENTS.md` "이 프로젝트에서만" 참고)
+- `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (100개 초과는 `TODO.md` `안 할 것` 참고)
 - 탐색기는 다중 선택 시 파일마다 프로세스를 띄우므로, `--compress-now`는 로컬 소켓으로 잠깐 모아 하나의 ZIP으로 묶는다.
 - 우클릭 압축/풀기는 **작은 상태창**에서 진행한다.
   - 전체·현재 항목 진행률, 경과/예상 시간, 현재 파일명, 취소.
@@ -192,7 +192,7 @@ assets/
 ├─ fonts/                # Pretendard Regular/SemiBold + 라이선스
 └─ icons/                # app-icon.svg·png·ico, render.html, README
 scripts/
-└─ release.ps1           # 릴리스 빌드 · 설치파일 · SHA-256 · latest.json
+└─ release.ps1           # VERSION 동기화 · 릴리스 빌드 · 설치파일 · SHA-256 · latest.json
 tests/
 └─ fixtures/             # 테스트용 ZIP 샘플
 installer/
@@ -202,7 +202,7 @@ installer/
 
 ## 4. 외부 의존성 / 라이브러리
 
-- 의존성·버전은 `Cargo.toml`이 기준이다.
+- 의존성 버전은 `Cargo.toml`, 앱 버전 원본은 `VERSION`이다. (`Cargo.toml` 버전은 `release.ps1`이 빌드 시 채운다)
 - `eframe` / `egui` — 네이티브 단일 exe, MIT/Apache, 가볍다.
 - `zip` — 순수 Rust, AES-256·한글 암호·ZIP64·분할·내부 편집. 필요한 feature만 켠다.
 - `sevenz-rust2` — 순수 Rust 7z 풀기. 외부 `7z.exe`·`7z.dll`을 쓰지 않는다.

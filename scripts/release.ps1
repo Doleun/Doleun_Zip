@@ -7,7 +7,28 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $version = (Get-Content "VERSION" -Raw -Encoding UTF8).Trim()
+if ($version -notmatch '^\d+\.\d+\.\d+$') {
+    throw "VERSION 형식이 올바르지 않습니다: $version"
+}
 Write-Host "Doleun_Zip $version 릴리스 준비"
+
+$utf8Bom = [Text.UTF8Encoding]::new($true)
+$cargoPath = Join-Path $root "Cargo.toml"
+$cargo = [IO.File]::ReadAllText($cargoPath)
+$cargo = ([regex]'(?m)^version\s*=\s*"[^"]*"').Replace($cargo, "version = `"$version`"", 1)
+[IO.File]::WriteAllText($cargoPath, $cargo, $utf8Bom)
+
+$issPath = Join-Path $root "installer\Doleun_Zip.iss"
+$iss = [IO.File]::ReadAllText($issPath)
+$iss = ([regex]'(?m)^#define MyAppVersion\s+"[^"]*"').Replace($iss, "#define MyAppVersion `"$version`"", 1)
+[IO.File]::WriteAllText($issPath, $iss, $utf8Bom)
+
+$cargoVersion = ([regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]*)"')).Groups[1].Value
+$issVersion = ([regex]::Match($iss, '(?m)^#define MyAppVersion\s+"([^"]*)"')).Groups[1].Value
+if ($cargoVersion -ne $version -or $issVersion -ne $version) {
+    throw "버전이 일치하지 않습니다: VERSION=$version, Cargo.toml=$cargoVersion, Doleun_Zip.iss=$issVersion"
+}
+Write-Host "버전 동기화 완료: $version (Cargo.toml, installer\Doleun_Zip.iss)"
 
 cargo build --release
 $iscc = Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe"
