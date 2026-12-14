@@ -20,4 +20,5 @@
 - 미정: 없음
 
 ## 막힌 것 / 발견
-- 없음
+- [검사기] `DESIGN.md` 16줄 옛 이름 `DoleunGroupware` → `Doleun_Groupware`.
+- 체크포인트: `node ../../Doleun_Rules/scripts/check-docs.mjs .`
