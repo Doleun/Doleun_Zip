@@ -212,7 +212,7 @@ fn temp_path(prefix: &str) -> PathBuf {
         .unwrap_or_default()
         .as_nanos();
     std::env::temp_dir().join(format!(
-        "doleunzip-{prefix}-{}-{unique}",
+        "doleun_zip-{prefix}-{}-{unique}",
         std::process::id()
     ))
 }

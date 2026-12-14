@@ -238,7 +238,7 @@ fn temp_path(prefix: &str) -> PathBuf {
         .unwrap_or_default()
         .as_nanos();
     std::env::temp_dir().join(format!(
-        "doleunzip-{prefix}-{}-{unique}.zip",
+        "doleun_zip-{prefix}-{}-{unique}.zip",
         std::process::id()
     ))
 }
@@ -1102,11 +1102,11 @@ fn rewrite(archive: &Path, delete: &[usize], rename: Option<(usize, &str)>) -> R
         .unwrap_or_default()
         .as_nanos();
     let temp = archive.with_file_name(format!(
-        ".doleunzip-tmp-{}-{unique}.zip",
+        ".doleun_zip-tmp-{}-{unique}.zip",
         std::process::id()
     ));
     let backup = archive.with_file_name(format!(
-        ".doleunzip-old-{}-{unique}.zip",
+        ".doleun_zip-old-{}-{unique}.zip",
         std::process::id()
     ));
 
@@ -1205,7 +1205,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "doleunzip-zip-test-{}-{unique}",
+            "doleun_zip-zip-test-{}-{unique}",
             std::process::id()
         ))
     }
