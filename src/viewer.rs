@@ -14,7 +14,7 @@ use crate::theme;
 
 const CACHE_RADIUS: usize = 3;
 const RESIZE_DELAY: Duration = Duration::from_millis(220);
-const VIEWPORT_NAME: &str = "doleunzip-image-viewer";
+const VIEWPORT_NAME: &str = "doleun_zip-image-viewer";
 
 pub fn viewport_id() -> egui::ViewportId {
     egui::ViewportId::from_hash_of(VIEWPORT_NAME)
@@ -413,7 +413,7 @@ impl Viewer {
                         Ok(image) => {
                             self.serial += 1;
                             let name = format!(
-                                "doleunzip-view-{}-{}-{position}",
+                                "doleun_zip-view-{}-{}-{position}",
                                 self.generation, self.serial
                             );
                             let texture =

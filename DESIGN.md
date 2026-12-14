@@ -1,4 +1,4 @@
-# DoleunZip DESIGN
+# Doleun_Zip DESIGN
 
 > 최종 갱신: 2026-12-14
 > 공통 정체성: `../../Doleun_Rules/DESIGN.md`
@@ -9,8 +9,8 @@
 - **플랫폼**: Windows 10/11 x64. (ARM64 — 미정)
 - **배포**: 설치 파일. Inno Setup 7.1.1 (2026-10-28).
   - **현재 사용자 설치** (`PrivilegesRequired=lowest`). 관리자 권한·UAC 없음.
-  - 설치 위치: `%LOCALAPPDATA%\Programs\DoleunZip`
-  - 설정: `%APPDATA%\DoleunZip\settings.json`
+  - 설치 위치: `%LOCALAPPDATA%\Programs\Doleun_Zip`
+  - 설정: `%APPDATA%\Doleun_Zip\settings.json`
   - 레지스트리: `HKCU`만 사용. `HKLM`을 건드리지 않는다.
 - **레이아웃 패밀리**: B. 데스크톱 유틸 셸 (`../../Doleun_Rules/DESIGN.md` §4·§7)
 - **레퍼런스 1개**: **DoleunGroupware** (Linear풍)
@@ -114,7 +114,7 @@
 **D. ZIP 만들기**
 
 1. 탐색기에서 여러 파일/폴더를 선택한다.
-2. 우클릭 → **"DoleunZip으로 압축"**.
+2. 우클릭 → **"Doleun_Zip으로 압축"**.
 3. 작은 옵션 창에서 이름·위치·압축률·암호·분할을 정한다.
    기본 이름/위치는 선택 항목을 담고 있는 폴더명과 그 폴더다.
 4. 상태창의 진행률과 함께 ZIP이 생기고, 끝나면 자동으로 닫힌다.
@@ -126,11 +126,11 @@
 
 | 대상 | 키 | 명령 |
 |---|---|---|
-| ZIP 우클릭 풀기 | `HKCU\Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract` | `"<exe>" --extract "%1" %*` |
-| 7z 우클릭 풀기 | `...\.7z\shell\DoleunZip.Extract` | `"<exe>" --extract "%1" %*` |
-| 우클릭 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\DoleunZip.Compress` | `"<exe>" --compress "%1" %*` |
-| 폴더명으로 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\DoleunZip.CompressNow` | `"<exe>" --compress-now "%1" %*` |
-| .zip 연결 | `HKCU\Software\Classes\.zip` → `DoleunZip.zip` | `"<exe>" "%1"` |
+| ZIP 우클릭 풀기 | `HKCU\Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
+| 7z 우클릭 풀기 | `...\.7z\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
+| 우클릭 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.Compress` | `"<exe>" --compress "%1" %*` |
+| 폴더명으로 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow` | `"<exe>" --compress-now "%1" %*` |
+| .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip` | `"<exe>" "%1"` |
 
 - `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (레거시 한계 100개 — BACKLOG)
 - 탐색기는 다중 선택 시 파일마다 프로세스를 띄우므로, `--compress-now`는 로컬 소켓으로 잠깐 모아 하나의 ZIP으로 묶는다.
@@ -146,7 +146,7 @@
 
 ## 2. 데이터
 
-`%APPDATA%\DoleunZip\settings.json` 하나만 저장한다. DB·계정·최근 파일 없음.
+`%APPDATA%\Doleun_Zip\settings.json` 하나만 저장한다. DB·계정·최근 파일 없음.
 
 | 키 | 타입 | 기본값 | 설명 |
 |---|---|---|---|
@@ -186,7 +186,7 @@ src/
    ├─ password_dialog.rs
    └─ settings_dialog.rs
 installer/
-└─ doleunzip.iss         # M5
+└─ doleun_zip.iss         # M5
 ```
 
 ## 4. 외부 의존성 / 라이브러리

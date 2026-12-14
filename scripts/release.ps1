@@ -7,7 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $version = (Get-Content "VERSION" -Raw -Encoding UTF8).Trim()
-Write-Host "DoleunZip $version 릴리스 준비"
+Write-Host "Doleun_Zip $version 릴리스 준비"
 
 cargo build --release
 $iscc = Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe"
@@ -17,17 +17,17 @@ if (-not (Test-Path $iscc)) {
 if (-not (Test-Path $iscc)) {
     throw "ISCC.exe를 찾지 못했습니다. Inno Setup 7을 설치해 주세요."
 }
-& $iscc "installer\DoleunZip.iss"
+& $iscc "installer\Doleun_Zip.iss"
 if ($LASTEXITCODE -ne 0) {
     throw "설치 파일 빌드에 실패했습니다."
 }
 
-$setup = "dist\DoleunZip-$version-setup.exe"
+$setup = "dist\Doleun_Zip-$version-setup.exe"
 if (-not (Test-Path $setup)) {
     throw "설치 파일이 없습니다: $setup"
 }
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
-$url = "https://github.com/Doleun/Doleun_Zip/releases/download/v$version/DoleunZip-$version-setup.exe?v=$($hash.Substring(0, 8))"
+$url = "https://github.com/Doleun/Doleun_Zip/releases/download/v$version/Doleun_Zip-$version-setup.exe?v=$($hash.Substring(0, 8))"
 
 $manifest = [ordered]@{
     version = $version
@@ -46,4 +46,4 @@ Write-Host "  sha256 : $hash"
 Write-Host ""
 Write-Host "다음 순서:"
 Write-Host "  1. latest.json을 커밋·push"
-Write-Host ('  2. gh release create v{0} "{1}" "dist\latest.json" --title "DoleunZip {0}"' -f $version, $setup)
+Write-Host ('  2. gh release create v{0} "{1}" "dist\latest.json" --title "Doleun_Zip {0}"' -f $version, $setup)

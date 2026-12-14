@@ -79,13 +79,24 @@ fn load_file(path: &Path) -> Option<Settings> {
 }
 
 pub fn path() -> PathBuf {
-    if let Some(directory) = std::env::var_os("DOLEUNZIP_SETTINGS_DIR") {
+    if let Some(directory) = std::env::var_os("DOLEUN_ZIP_SETTINGS_DIR")
+        .or_else(|| std::env::var_os("DOLEUNZIP_SETTINGS_DIR"))
+    {
         return PathBuf::from(directory).join("settings.json");
     }
     match std::env::var_os("APPDATA") {
-        Some(appdata) => PathBuf::from(appdata)
-            .join("DoleunZip")
-            .join("settings.json"),
+        Some(appdata) => {
+            let base = PathBuf::from(appdata);
+            let current = base.join("Doleun_Zip").join("settings.json");
+            let legacy = base.join("DoleunZip").join("settings.json");
+            if !current.is_file() && legacy.is_file() {
+                if let Some(parent) = current.parent() {
+                    let _ = fs::create_dir_all(parent);
+                }
+                let _ = fs::copy(&legacy, &current);
+            }
+            current
+        }
         None => PathBuf::from("settings.json"),
     }
 }

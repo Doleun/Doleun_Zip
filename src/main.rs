@@ -142,10 +142,10 @@ fn run_app(
 ) -> eframe::Result {
     let compact = mode != LaunchMode::Normal;
     let (title, inner_size, min_size) = match mode {
-        LaunchMode::Compress => ("DoleunZip - 압축", [640.0, 330.0], [560.0, 300.0]),
-        LaunchMode::Extract => ("DoleunZip - 풀기", [620.0, 320.0], [520.0, 280.0]),
-        LaunchMode::CompressNow => ("DoleunZip - 압축", [620.0, 320.0], [520.0, 280.0]),
-        LaunchMode::Normal => ("DoleunZip", [900.0, 600.0], [760.0, 480.0]),
+        LaunchMode::Compress => ("Doleun_Zip - 압축", [640.0, 330.0], [560.0, 300.0]),
+        LaunchMode::Extract => ("Doleun_Zip - 풀기", [620.0, 320.0], [520.0, 280.0]),
+        LaunchMode::CompressNow => ("Doleun_Zip - 압축", [620.0, 320.0], [520.0, 280.0]),
+        LaunchMode::Normal => ("Doleun_Zip", [900.0, 600.0], [760.0, 480.0]),
     };
 
     let mut viewport = egui::ViewportBuilder::default()
@@ -182,7 +182,7 @@ fn run_app(
     };
 
     eframe::run_native(
-        "DoleunZip",
+        "Doleun_Zip",
         options,
         Box::new(move |cc| {
             Ok(Box::new(app::App::new(
@@ -200,7 +200,7 @@ fn run_app(
 
 fn show_error(error: String) {
     rfd::MessageDialog::new()
-        .set_title("DoleunZip - 압축")
+        .set_title("Doleun_Zip - 압축")
         .set_description(error)
         .set_level(rfd::MessageLevel::Error)
         .show();

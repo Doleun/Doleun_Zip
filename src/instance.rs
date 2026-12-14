@@ -9,7 +9,7 @@ use eframe::egui;
 use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Stream, prelude::*};
 use serde::{Deserialize, Serialize};
 
-const SOCKET_NAME: &str = "doleunzip-instance-v1";
+const SOCKET_NAME: &str = "doleun_zip-instance-v1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Command {
@@ -69,7 +69,7 @@ pub fn start(command: Command) -> Result<Start, String> {
         }
     }
 
-    Err("실행 중인 DoleunZip에 연결하지 못했습니다.".to_string())
+    Err("실행 중인 Doleun_Zip에 연결하지 못했습니다.".to_string())
 }
 
 fn send(mut stream: Stream, command: &Command) -> Result<(), String> {
@@ -78,7 +78,7 @@ fn send(mut stream: Stream, command: &Command) -> Result<(), String> {
     stream
         .write_all(text.as_bytes())
         .and_then(|()| stream.write_all(b"\n"))
-        .map_err(|error| format!("실행 중인 DoleunZip에 명령을 보내지 못했습니다: {error}"))
+        .map_err(|error| format!("실행 중인 Doleun_Zip에 명령을 보내지 못했습니다: {error}"))
 }
 
 fn listen(

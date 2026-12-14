@@ -7,8 +7,8 @@ fn main() {
 
     let mut resource = winresource::WindowsResource::new();
     resource.set_icon("assets/icons/app-icon.ico");
-    resource.set("ProductName", "DoleunZip");
-    resource.set("FileDescription", "DoleunZip archive utility");
+    resource.set("ProductName", "Doleun_Zip");
+    resource.set("FileDescription", "Doleun_Zip archive utility");
     resource.set("LegalCopyright", "Doleun");
     resource.set("FileVersion", env!("CARGO_PKG_VERSION"));
     resource.set("ProductVersion", env!("CARGO_PKG_VERSION"));

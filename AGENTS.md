@@ -1,4 +1,4 @@
-# Doleun_Zip (앱 이름: DoleunZip)
+# Doleun_Zip
 
 - 목적: ZIP/7z 열기·풀기·압축, 탐색기 우클릭, 이미지 뷰어.
 - 실행: `cargo run -- "C:\path\to\file.zip"`

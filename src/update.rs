@@ -76,11 +76,11 @@ impl PartialEq for Version {
 impl Eq for Version {}
 
 fn test_endpoint() -> bool {
-    std::env::var_os("DOLEUNZIP_UPDATE_URL").is_some()
+    std::env::var_os("DOLEUN_ZIP_UPDATE_URL").is_some()
 }
 
 fn manifest_urls() -> Vec<String> {
-    if let Ok(value) = std::env::var("DOLEUNZIP_UPDATE_URL") {
+    if let Ok(value) = std::env::var("DOLEUN_ZIP_UPDATE_URL") {
         if !value.trim().is_empty() {
             return vec![value];
         }
@@ -95,7 +95,7 @@ fn agent() -> Result<ureq::Agent, String> {
     let config = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(6)))
         .https_only(!test_endpoint())
-        .user_agent(concat!("DoleunZip/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Doleun_Zip/", env!("CARGO_PKG_VERSION")))
         .build();
     Ok(config.into())
 }
@@ -242,7 +242,7 @@ fn download_manifest(manifest: &Manifest, tx: &Sender<DownloadMessage>) -> Resul
         .chars()
         .filter(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | '_'))
         .collect();
-    let path = std::env::temp_dir().join(format!("DoleunZip-{version}-setup.exe"));
+    let path = std::env::temp_dir().join(format!("Doleun_Zip-{version}-setup.exe"));
 
     let result = (|| {
         let mut file = fs::File::create(&path)
@@ -610,7 +610,7 @@ mod tests {
     #[test]
     fn parses_manifest() {
         let manifest: Manifest = serde_json::from_str(
-            r#"{"version":"0.2.0","url":"https://github.com/Doleun/Doleun_Zip/releases/download/v0.2.0/DoleunZip-0.2.0-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes":"test"}"#,
+            r#"{"version":"0.2.0","url":"https://github.com/Doleun/Doleun_Zip/releases/download/v0.2.0/Doleun_Zip-0.2.0-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes":"test"}"#,
         )
         .unwrap();
         assert_eq!(manifest.version, "0.2.0");

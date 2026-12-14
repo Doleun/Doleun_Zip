@@ -1118,7 +1118,7 @@ impl App {
                 }
                 text
             }
-            None => "DoleunZip".to_string(),
+            None => "Doleun_Zip".to_string(),
         };
         let maximized = ui
             .ctx()
@@ -2403,7 +2403,7 @@ impl App {
             .show(ctx, |ui| {
                 if self.settings_info {
                     ui.add_space(4.0);
-                    ui.label(theme::strong("DoleunZip", theme::BODY));
+                    ui.label(theme::strong("Doleun_Zip", theme::BODY));
                     ui.label(
                         egui::RichText::new(format!("VERSION {}", env!("CARGO_PKG_VERSION")))
                             .font(theme::regular(theme::MENU)),
@@ -2443,7 +2443,7 @@ impl App {
                 if ui
                     .checkbox(
                         &mut shell_menu,
-                        egui::RichText::new("우클릭 메뉴 (여기에 풀기 · DoleunZip으로 압축 · 폴더명으로 압축)").font(theme::regular(theme::MENU)),
+                        egui::RichText::new("우클릭 메뉴 (여기에 풀기 · Doleun_Zip으로 압축 · 폴더명으로 압축)").font(theme::regular(theme::MENU)),
                     )
                     .changed()
                 {
@@ -2715,9 +2715,9 @@ impl App {
                     text.push_str(" / ");
                     text.push_str(self.current_folder.trim_end_matches('/'));
                 }
-                format!("{text} — DoleunZip")
+                format!("{text} — Doleun_Zip")
             }
-            None => "DoleunZip".to_string(),
+            None => "Doleun_Zip".to_string(),
         };
         if desired != self.window_title {
             self.window_title = desired.clone();
@@ -3426,7 +3426,7 @@ mod tests {
     #[test]
     fn defaults_to_containing_folder_name() {
         let root = std::env::temp_dir().join(format!(
-            "doleunzip-defaults-{}-{}",
+            "doleun_zip-defaults-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

@@ -1,7 +1,7 @@
-# DoleunZip
+# Doleun_Zip
 
 ZIP/7z를 열고 풀며, 탐색기 우클릭으로 바로 푸는 개인용 경량 압축 프로그램.
-앱 이름은 **DoleunZip**, 폴더/저장소는 **Doleun_Zip**이다.
+앱 이름·폴더·저장소 모두 **Doleun_Zip**이다.
 
 ## 실행
 
@@ -15,7 +15,7 @@ cargo test
 
 ```powershell
 cargo build --release
-iscc installer\DoleunZip.iss
+iscc installer\Doleun_Zip.iss
 # 결과: dist\
 ```
 

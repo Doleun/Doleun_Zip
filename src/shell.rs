@@ -3,24 +3,53 @@ use std::path::Path;
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 
-const ZIP_VERB: &str = r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract";
-const SEVENZ_VERB: &str = r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.Extract";
+const ZIP_VERB: &str = r"Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.Extract";
+const SEVENZ_VERB: &str = r"Software\Classes\SystemFileAssociations\.7z\shell\Doleun_Zip.Extract";
 const ZIP_FOLDER_VERB: &str =
-    r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.ExtractFolder";
+    r"Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.ExtractFolder";
 const SEVENZ_FOLDER_VERB: &str =
-    r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.ExtractFolder";
-const COMPRESS_VERB: &str = r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.Compress";
+    r"Software\Classes\SystemFileAssociations\.7z\shell\Doleun_Zip.ExtractFolder";
+const COMPRESS_VERB: &str = r"Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.Compress";
 const COMPRESS_NOW_VERB: &str =
-    r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.CompressNow";
+    r"Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow";
 const COMPRESS_NOW_LEGACY: &str =
-    r"Software\Classes\Directory\shell\DoleunZip.CompressNow";
+    r"Software\Classes\Directory\shell\Doleun_Zip.CompressNow";
 const ZIP_EXT: &str = r"Software\Classes\.zip";
-const ZIP_PROGID: &str = "DoleunZip.zip";
-const ZIP_CLASS: &str = r"Software\Classes\DoleunZip.zip";
-const ZIP_APP: &str = r"Software\Classes\Applications\doleunzip.exe";
+const ZIP_PROGID: &str = "Doleun_Zip.zip";
+const ZIP_CLASS: &str = r"Software\Classes\Doleun_Zip.zip";
+const ZIP_APP: &str = r"Software\Classes\Applications\doleun_zip.exe";
 const COMPRESS_APPLIES_TO: &str = "NOT (.zip OR .7z OR .rar OR .tar OR .gz OR .tgz OR .bz2 OR .xz OR .cab OR .iso OR .zipx OR .alz OR .egg OR .lzh)";
 
+const LEGACY_VERBS: [&str; 7] = [
+    r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.Extract",
+    r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.Extract",
+    r"Software\Classes\SystemFileAssociations\.zip\shell\DoleunZip.ExtractFolder",
+    r"Software\Classes\SystemFileAssociations\.7z\shell\DoleunZip.ExtractFolder",
+    r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.Compress",
+    r"Software\Classes\AllFileSystemObjects\shell\DoleunZip.CompressNow",
+    r"Software\Classes\Directory\shell\DoleunZip.CompressNow",
+];
+const LEGACY_ZIP_PROGID: &str = "DoleunZip.zip";
+const LEGACY_ZIP_CLASS: &str = r"Software\Classes\DoleunZip.zip";
+const LEGACY_ZIP_APP: &str = r"Software\Classes\Applications\doleunzip.exe";
+
+fn cleanup_legacy() {
+    for key in LEGACY_VERBS {
+        let _ = unregister_key(key);
+    }
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    for key in [LEGACY_ZIP_CLASS, LEGACY_ZIP_APP] {
+        let _ = hkcu.delete_subkey_all(key);
+    }
+    if let Ok(open_with) =
+        hkcu.open_subkey_with_flags(r"Software\Classes\.zip\OpenWithProgids", KEY_READ | KEY_WRITE)
+    {
+        let _ = open_with.delete_value(LEGACY_ZIP_PROGID);
+    }
+}
+
 pub fn register_all(exe: &Path) -> Result<(), String> {
+    cleanup_legacy();
     let _ = unregister_key(COMPRESS_NOW_LEGACY);
     register_extract(ZIP_VERB, exe, "여기에 풀기")?;
     register_extract(SEVENZ_VERB, exe, "여기에 풀기")?;
@@ -40,6 +69,7 @@ pub fn unregister_all() -> Result<(), String> {
     unregister_key(COMPRESS_VERB)?;
     unregister_key(COMPRESS_NOW_VERB)?;
     unregister_key(COMPRESS_NOW_LEGACY)?;
+    cleanup_legacy();
     notify_shell_reset();
     Ok(())
 }
@@ -85,7 +115,7 @@ pub fn register_zip_association(exe: &Path) -> Result<(), String> {
         .create_subkey(ZIP_APP)
         .map_err(|error| format!("앱 연결 키를 만들지 못했습니다: {error}"))?;
     application
-        .set_value("FriendlyAppName", &"DoleunZip")
+        .set_value("FriendlyAppName", &"Doleun_Zip")
         .map_err(|error| format!("앱 표시 이름을 쓰지 못했습니다: {error}"))?;
     let (app_icon, _) = application
         .create_subkey("DefaultIcon")
@@ -115,7 +145,9 @@ pub fn unregister_zip_association() -> Result<(), String> {
 
     if let Ok(extension) = hkcu.open_subkey_with_flags(ZIP_EXT, KEY_READ | KEY_WRITE) {
         let current: String = extension.get_value("").unwrap_or_default();
-        if current.eq_ignore_ascii_case(ZIP_PROGID) {
+        if current.eq_ignore_ascii_case(ZIP_PROGID)
+            || current.eq_ignore_ascii_case(LEGACY_ZIP_PROGID)
+        {
             extension
                 .set_value("", &"CompressedFolder")
                 .map_err(|error| format!(".zip 기본 연결을 되돌리지 못했습니다: {error}"))?;
@@ -125,6 +157,7 @@ pub fn unregister_zip_association() -> Result<(), String> {
         hkcu.open_subkey_with_flags(r"Software\Classes\.zip\OpenWithProgids", KEY_READ | KEY_WRITE)
     {
         let _ = open_with.delete_value(ZIP_PROGID);
+        let _ = open_with.delete_value(LEGACY_ZIP_PROGID);
         if open_with.enum_values().next().is_none() {
             drop(open_with);
             let _ = hkcu.delete_subkey(r"Software\Classes\.zip\OpenWithProgids");
@@ -136,12 +169,14 @@ pub fn unregister_zip_association() -> Result<(), String> {
     if let Ok(key) = hkcu.open_subkey(user_choice) {
         let progid: String = key.get_value("ProgId").unwrap_or_default();
         drop(key);
-        if progid.eq_ignore_ascii_case(ZIP_PROGID) {
+        if progid.eq_ignore_ascii_case(ZIP_PROGID)
+            || progid.eq_ignore_ascii_case(LEGACY_ZIP_PROGID)
+        {
             let _ = hkcu.delete_subkey_all(user_choice);
         }
     }
 
-    for key in [ZIP_CLASS, ZIP_APP] {
+    for key in [ZIP_CLASS, ZIP_APP, LEGACY_ZIP_CLASS, LEGACY_ZIP_APP] {
         match hkcu.delete_subkey_all(key) {
             Ok(()) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -246,7 +281,7 @@ pub fn register_compress(exe: &Path) -> Result<(), String> {
         .create_subkey(COMPRESS_VERB)
         .map_err(|error| format!("압축 메뉴 키를 만들지 못했습니다: {error}"))?;
 
-    key.set_value("MUIVerb", &"DoleunZip으로 압축")
+    key.set_value("MUIVerb", &"Doleun_Zip으로 압축")
         .map_err(|error| format!("압축 메뉴 이름을 쓰지 못했습니다: {error}"))?;
     key.set_value("Icon", &exe.to_string_lossy().to_string())
         .map_err(|error| format!("압축 메뉴 아이콘을 쓰지 못했습니다: {error}"))?;

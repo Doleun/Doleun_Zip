@@ -1,5 +1,5 @@
 ﻿[package]
-name = "doleunzip"
+name = "doleun_zip"
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"

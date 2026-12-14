@@ -12,8 +12,8 @@ use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Stream, pre
 use crate::archive::{self, CompressOptions, CompressionLevel, Event, ZipTask};
 use crate::util::unique_zip_destination;
 
-const COALESCE_SOCKET: &str = "doleunzip-compress-now-v1";
-const EXTRACT_SOCKET: &str = "doleunzip-extract-v1";
+const COALESCE_SOCKET: &str = "doleun_zip-compress-now-v1";
+const EXTRACT_SOCKET: &str = "doleun_zip-extract-v1";
 const COALESCE_QUIET: Duration = Duration::from_millis(600);
 const COALESCE_MAX: Duration = Duration::from_secs(8);
 const COALESCE_RETRY: Duration = Duration::from_millis(25);
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn groups_multiple_files_into_one_zip() {
         let root = std::env::temp_dir().join(format!(
-            "doleunzip-headless-{}-{}",
+            "doleun_zip-headless-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

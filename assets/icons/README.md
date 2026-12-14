@@ -1,6 +1,6 @@
 # 앱 아이콘
 
-허브 `design/아이콘-가이드.md` 규칙을 따른다.
+HQ `../../Doleun_Rules/DESIGN.md` §8을 따른다.
 
 - 원본: `app-icon.svg` (1024)
 - 앱 형상: ZIP 사각형 + 지퍼 손잡이
@@ -15,7 +15,7 @@
 msedge --headless=new --disable-gpu --hide-scrollbars `
   --default-background-color=00000000 --window-size=1024,1024 `
   --screenshot="app-icon-1024.png" `
-  "file:///D:/Development/Project/DoleunZip/assets/icons/render.html"
+  "file:///D:/Doleun_Dev/Project/Doleun_Zip/assets/icons/render.html"
 ```
 
 2. 1024 PNG를 512·256·128·64·48·32·16으로 줄인다.
