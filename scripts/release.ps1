@@ -26,6 +26,10 @@ $setup = "dist\Doleun_Zip-$version-setup.exe"
 if (-not (Test-Path $setup)) {
     throw "설치 파일이 없습니다: $setup"
 }
+$newSetupName = Split-Path -Leaf $setup
+Get-ChildItem "dist\Doleun_Zip-*-setup.exe" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -ne $newSetupName } |
+    Remove-Item -Force
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
 $url = "https://github.com/Doleun/Doleun_Zip/releases/download/v$version/Doleun_Zip-$version-setup.exe?v=$($hash.Substring(0, 8))"
 
