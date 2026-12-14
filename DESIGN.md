@@ -6,7 +6,7 @@
 
 ## 0. 플랫폼 / 배포
 
-- **플랫폼**: Windows 10/11 x64. (ARM64 — 미정)
+- **플랫폼**: Windows 10/11 x64.
 - **배포**: 설치 파일. Inno Setup 7.1.1 (2026-10-28).
   - **현재 사용자 설치** (`PrivilegesRequired=lowest`). 관리자 권한·UAC 없음.
   - 설치 위치: `%LOCALAPPDATA%\Programs\Doleun_Zip`
@@ -20,7 +20,7 @@
   원본 `assets/icons/app-icon.svg`, accent Teal `#2A9D8F`, 16px 확인 완료.
 - **창 크롬**: **Integrated 타이틀바** 기본 (Native는 fallback). 햄버거는 최좌측, 경로는 중앙, 창 버튼은 우측. 앱 이름은 About·작업표시줄에만.
 - **About**: 설정 모달의 "정보" 섹션에 앱 이름 + `VERSION` + 저장소 주소.
-- **창 크기**: 기본 900×600, 최소 760×480. (미정 — M1에서 확정)
+- **창 크기**: 기본 900×600, 최소 760×480.
 
 > 색·타입 스케일·4px 간격·radius·컨트롤 높이·다크 모드·포커스 링은 `../../Doleun_Rules/DESIGN.md` §1을 따른다.
 
@@ -69,7 +69,7 @@
 - 목록에서 이미지 파일을 더블클릭하면 별도 창이 뜬다.
 - **좌/우 키**, **마우스 휠**로 이전/다음 이미지.
 - 화면 맞춤(fit), 현재 위치 `3 / 128`, 파일명·경로 순 정렬.
-- 정렬은 **자연 정렬**(1, 2, 10 …)을 우선 검토한다. (미정)
+- 정렬은 **자연 정렬**(1, 2, 10 …)로 한다.
 - 넣지 않는 것: 확대·회전·필터·슬라이드쇼·썸네일 그리드·편집.
 
 **설계 제약**
@@ -132,7 +132,7 @@
 | 폴더명으로 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow` | `"<exe>" --compress-now "%1" %*` |
 | .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip` | `"<exe>" "%1"` |
 
-- `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (레거시 한계 100개 — BACKLOG)
+- `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (100개 초과는 `AGENTS.md` "이 프로젝트에서만" 참고)
 - 탐색기는 다중 선택 시 파일마다 프로세스를 띄우므로, `--compress-now`는 로컬 소켓으로 잠깐 모아 하나의 ZIP으로 묶는다.
 - 우클릭 압축/풀기는 **작은 상태창**에서 진행한다.
   - 전체·현재 항목 진행률, 경과/예상 시간, 현재 파일명, 취소.
@@ -156,6 +156,8 @@
 | `last_update_check` | number | 0 | 마지막 확인 시각 (Unix 초) |
 | `shell_menu` | bool | true | 우클릭 메뉴 등록 여부 (설치 시 true) |
 | `zip_association` | bool | true | `.zip` 연결 등록 여부 (설치 시 true) |
+| `window_size` | `[number, number]` \| null | null | 메인 창 안쪽 크기 저장·복원 (기본 900×600) |
+| `window_position` | `[number, number]` \| null | null | 메인 창 위치 저장·복원 |
 
 - 비밀번호는 저장하지 않는다.
 - 설정이 깨졌으면 기본값으로 시작하고 조용히 새로 쓴다. (UTF-8 BOM 허용)
@@ -164,29 +166,27 @@
 
 ```text
 src/
-├─ main.rs               # eframe 시작, --extract/--compress 인자
-├─ app.rs                # 화면 상태 · 툴바 · 목록 · 상태바
+├─ main.rs               # eframe 시작, --extract/--compress/--compress-now/--unregister 인자
+├─ app.rs                # 화면 상태 · 메인/뷰어 창 · 목록 · 상태바
+├─ browse.rs             # 폴더 트리 · 현재 폴더 목록 · 자연 정렬
+├─ headless.rs           # 우클릭 압축·풀기 배치 처리(--quiet)
+├─ instance.rs           # 단일 인스턴스 · 로컬 소켓으로 요청 전달
+├─ viewer.rs             # 별도 이미지 뷰어 창 · 좌우/휠 · 디코딩·캐시
+├─ settings.rs           # settings.json 저장·복원
+├─ shell.rs              # HKCU 우클릭 · .zip 연결 등록/해제
+├─ theme.rs              # 라이트/다크 색 토큰
+├─ titlebar.rs           # Integrated 타이틀바 (창 버튼·테마)
+├─ update.rs             # latest.json 확인 · SHA-256 · 업데이트 설치
+├─ util.rs               # 자연 정렬 · 크기·시간 포맷
 ├─ archive/
-│  ├─ mod.rs
-│  ├─ detect.rs          # ZIP/7z/미지원 판별
-│  ├─ zip.rs             # zip 9.9: 목록·풀기·만들기·암호·분할·내부 편집
-│  ├─ sevenz.rs          # sevenz-rust2: 목록·풀기
+│  ├─ mod.rs             # 형식 판별 · 목록/풀기 API
+│  ├─ model.rs           # Entry, ArchiveInfo
 │  ├─ path_guard.rs      # 형식 공통 경로 탈출 차단
-│  └─ model.rs           # Entry, ArchiveInfo
-├─ viewer/
-│  ├─ mod.rs             # 별도 창 · 좌우/휠 · 위치 표시
-│  ├─ decode.rs          # UI 스레드 밖 디코딩
-│  └─ cache.rs           # ±2~3장, 화면 크기 축소 캐시
-├─ shell/
-│  └─ registry.rs        # HKCU 우클릭 · 파일 연결
-├─ settings.rs
-└─ ui/
-   ├─ main_view.rs
-   ├─ compress_dialog.rs
-   ├─ password_dialog.rs
-   └─ settings_dialog.rs
+│  ├─ zip_archive.rs     # zip 9.9: 목록·풀기·만들기·암호·분할·내부 편집
+│  └─ sevenz.rs          # sevenz-rust2: 목록·풀기
 installer/
-└─ doleun_zip.iss         # M5
+├─ Doleun_Zip.iss        # Inno Setup 설치 스크립트
+└─ README.md
 ```
 
 ## 4. 외부 의존성 / 라이브러리
@@ -212,17 +212,7 @@ installer/
 - 대상 폴더 밖으로 나가는 심볼릭 링크는 만들지 않는다.
 - 암호는 메모리에만 두고 저장·로그하지 않는다.
 
-## 6. 열린 질문
-
-- [x] 우클릭 "여기에 풀기"에서 대상 폴더가 이미 있을 때 처리 — **이름 (2)** 폴더
-- [x] 앱 목록에서 "풀기"의 대상 폴더 — **파일명 폴더**, 이미 있으면 **이름 (2)**
-- [x] 이미지 뷰어 정렬 (자연 정렬 vs 문자 정렬) — **문자 정렬**로 1차 구현, 자연 정렬은 BACKLOG
-- [x] 7z 암호의 한글 지원 여부 (`sevenz-rust2` 동작 확인) — **지원**
-- [ ] ZIP 내부 편집 시 암호 걸린 ZIP 처리
-- [ ] 창 크기·위치 저장 여부
-- [ ] ARM64 지원 여부
-
-## 7. 설계 체크리스트
+## 6. 설계 체크리스트
 
 - [x] **권한** — HKCU만. 관리자 권한 없음. per-user 설치.
 - [x] **상태 전이** — `대기 → 실행 중 → 완료/취소/오류`. 실행 중 버튼 비활성.
