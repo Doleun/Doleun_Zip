@@ -70,5 +70,5 @@ Write-Host "  version: $version"
 Write-Host "  sha256 : $hash"
 Write-Host ""
 Write-Host "다음 순서:"
-Write-Host "  1. latest.json을 커밋·push"
+Write-Host "  1. VERSION·CHANGELOG·Cargo.toml·installer\Doleun_Zip.iss·latest.json을 커밋·push"
 Write-Host ('  2. gh release create v{0} "{1}" "dist\latest.json" --title "Doleun_Zip {0}"' -f $version, $setup)

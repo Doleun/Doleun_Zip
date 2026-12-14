@@ -10,6 +10,7 @@
 - 검사기(DESIGN.md 옛 이름 참조) 수정.
 - `scripts/release.ps1`: 새 설치파일 확인 후 다른 버전 설치파일을 지워 `dist`에 최신만 남긴다.
 - DESIGN·AGENTS·TODO 정리: 열린 질문 제거, 의존성 기준 `Cargo.toml`, RAR·About·구조·우클릭 메뉴 문서 반영.
+- `installer/README.md`: 릴리스 절차를 `VERSION` 원본·`release.ps1` 동기화 방식으로 맞추고 기본 설정 동작을 실제와 일치시킴.
 - `latest.json` 업데이트 안내 문구를 한국어로.
 
 ## [1.0.1] - 2026-12-14

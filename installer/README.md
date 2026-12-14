@@ -20,7 +20,7 @@ cargo build --release
 iscc installer\Doleun_Zip.iss
 ```
 
-- 결과물: `dist\Doleun_Zip-1.0.1-setup.exe`
+- 결과물: `dist\Doleun_Zip-<VERSION>-setup.exe`
 - 설치 위치: `%LOCALAPPDATA%\Programs\Doleun_Zip`
 - 설정: `%APPDATA%\Doleun_Zip\settings.json` (제거 시 `%APPDATA%\Doleun_Zip`도 삭제)
 - 제거 시 `--unregister`로 HKCU 우클릭 메뉴와 `.zip` 연결을 지운다.
@@ -28,7 +28,7 @@ iscc installer\Doleun_Zip.iss
 ## 확인
 
 - 설치 후 시작 메뉴와 바탕 화면 바로가기(선택) 확인
-- `.zip` 연결과 우클릭 메뉴는 앱 설정에서 켠다.
+- `.zip` 연결과 우클릭 메뉴는 기본으로 켜지고 앱 설정에서 끄고 켤 수 있다.
 - 제거 후 `HKCU\Software\Classes\Doleun_Zip.zip`,
   `HKCU\Software\Classes\Applications\doleun_zip.exe`,
   `.zip\OpenWithProgids\Doleun_Zip.zip`,
@@ -39,15 +39,16 @@ iscc installer\Doleun_Zip.iss
 앱은 `https://raw.githubusercontent.com/Doleun/Doleun_Zip/main/latest.json`을 확인한다.
 새 버전을 낼 때는:
 
-1. `VERSION`, `Cargo.toml`, `installer\Doleun_Zip.iss`의 버전을 올린다.
+1. `CHANGELOG.md` `[Unreleased]`에 변경을 적고 `VERSION`만 고친다. (`Cargo.toml`·`installer\Doleun_Zip.iss`은 수동으로 고치지 않는다)
 2. `scripts\release.ps1`을 실행한다.
-   - 릴리스 빌드, 설치 파일, SHA-256, `latest.json`을 만든다.
+   - `Cargo.toml`·`installer\Doleun_Zip.iss` 버전을 `VERSION` 값으로 맞추고, 릴리스 빌드, 설치 파일, SHA-256, `latest.json`을 만든다.
 3. `latest.json`을 커밋·push 한다.
 4. GitHub Release를 만든다.
 
 ```powershell
-gh release create v1.0.1 "dist\Doleun_Zip-1.0.1-setup.exe" "dist\latest.json" `
-  --title "Doleun_Zip 1.0.1"
+$version = (Get-Content VERSION -Raw -Encoding UTF8).Trim()
+gh release create "v$version" "dist\Doleun_Zip-$version-setup.exe" "dist\latest.json" `
+  --title "Doleun_Zip $version"
 ```
 
 - 공개 저장소여야 앱이 토큰 없이 확인할 수 있다.
