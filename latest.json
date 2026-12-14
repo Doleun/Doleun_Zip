@@ -1,6 +1,6 @@
 {
-    "version": "0.4.28",
-    "url": "https://github.com/Doleun/Doleun_zip/releases/download/v0.4.28/DoleunZip-0.4.28-setup.exe?v=a9a22bac",
-    "sha256": "a9a22bac34dac71ba455ff56a89bf4dd5e40dfb0da1dcd590cc44ab7ec6904b4",
-    "notes": "저장소 이사: Doleun_zip"
+    "version":  "1.0.0",
+    "url":  "https://github.com/Doleun/Doleun_Zip/releases/download/v1.0.0/DoleunZip-1.0.0-setup.exe?v=02e5caed",
+    "sha256":  "02e5caed3430f504a4a1e62d408a5d007cc4e7714c1533dfeb2ebdf686bad909",
+    "notes":  "1.0.0 first real use"
 }
