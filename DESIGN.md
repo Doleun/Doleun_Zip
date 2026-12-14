@@ -13,7 +13,7 @@
   - 설정: `%APPDATA%\Doleun_Zip\settings.json`
   - 레지스트리: `HKCU`만 사용. `HKLM`을 건드리지 않는다.
 - **레이아웃 패밀리**: B. 데스크톱 유틸 셸 (`../../Doleun_Rules/DESIGN.md` §4·§7)
-- **레퍼런스 1개**: **DoleunGroupware** (Linear풍)
+- **레퍼런스 1개**: **Doleun_Groupware** (Linear풍)
 - **톤 / 밀도**: 차분하고 촘촘하게. 애니메이션 150ms 이하.
 - **폰트**: HQ `../../Doleun_Rules/DESIGN.md` §1. Pretendard 파일을 앱에 포함한다.
 - **아이콘**: HQ `../../Doleun_Rules/DESIGN.md` §8.
