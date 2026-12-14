@@ -10,7 +10,8 @@
 - 메뉴 단축키 표시 (F2/Del/F5)
 
 ## 확인 대기
-- 없음
+- 0.4.28 설치/업데이트 확인 (새 저장소 `Doleun_zip`의 latest.json)
+- 확인 후 기존 `DoleunZip` 저장소 삭제
 
 ## 정한 것 / 미정
 - 정한 것: 앱 이름 DoleunZip, 폴더/저장소 Doleun_zip, 공개 저장소
