@@ -19,8 +19,8 @@
 - 2026-12-14 옛 저장소 정리: 로컬 옛 클론(Development\Project)·temp `doleunzip*`·`DoleunZip.backup-verify`, GitHub 옛 저장소 2개(DoleunZip·하이픈 변형) 삭제. Groupware 등 다른 프로젝트는 유지.
 - 2026-12-14 `scripts/release.ps1`: 새 설치파일 확인 후 `dist`의 다른 버전 설치파일 삭제(구버전은 GitHub Releases에 보관). 이유: 산출물 누적 방지.
 - 2026-12-15 DESIGN 정리: 이미지 뷰어 자연 정렬 확정, 창 크기·위치 저장(구현됨) 문서 반영, 암호 걸린 ZIP 내부 편집·ARM64 네이티브는 안 함(AGENTS), DESIGN 열린 질문 섹션 삭제.
+- 2026-12-15 문서 감사 반영: 제거 시 설정 삭제로 installer README 통일, DESIGN 의존성 표 제거(`Cargo.toml` 기준)와 RAR·About·구조·우클릭 메뉴 보완, `latest.json` notes 한국어.
 - 미정: 없음
 
 ## 막힌 것 / 발견
 - [발견] 암호 걸린 ZIP에서 이름변경·삭제 시 라이브러리 영문 오류(`PASSWORD_REQUIRED`)가 그대로 노출됨 — 한국어 안내는 별도 작업.
-- 체크포인트: `node ../../Doleun_Rules/scripts/check-docs.mjs .`

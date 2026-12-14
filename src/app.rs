@@ -308,7 +308,7 @@ impl App {
             self.expanded.clear();
             self.archive_password = None;
             self.error = Some(match extension.as_str() {
-                "rar" => "RAR은 1차에서 지원하지 않습니다.".to_string(),
+                "rar" => "RAR은 지원하지 않습니다.".to_string(),
                 "" => "확장자가 없는 파일은 열 수 없습니다.".to_string(),
                 other => format!(".{other} 형식은 지원하지 않습니다."),
             });

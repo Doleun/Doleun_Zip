@@ -12,7 +12,7 @@ pub fn list_with_password(path: &Path, password: Option<&str>) -> Result<Vec<Ent
     match extension(path).as_str() {
         "7z" => sevenz::list(path, password),
         "zip" | "001" => zip_archive::list(path),
-        "rar" => Err("RAR은 1차에서 지원하지 않습니다.".to_string()),
+        "rar" => Err("RAR은 지원하지 않습니다.".to_string()),
         other => Err(format!(".{other} 형식은 지원하지 않습니다.")),
     }
 }

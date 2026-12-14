@@ -12,10 +12,11 @@ HQ `../../Doleun_Rules/DESIGN.md` §8을 따른다.
 1. `render.html`을 Edge headless로 1024 PNG로 렌더링한다.
 
 ```powershell
+$dir = (Resolve-Path "assets\icons").Path -replace '\\', '/'
 msedge --headless=new --disable-gpu --hide-scrollbars `
   --default-background-color=00000000 --window-size=1024,1024 `
-  --screenshot="app-icon-1024.png" `
-  "file:///D:/Doleun_Dev/Project/Doleun_Zip/assets/icons/render.html"
+  --screenshot="$dir/app-icon-1024.png" `
+  "file:///$dir/render.html"
 ```
 
 2. 1024 PNG를 512·256·128·64·48·32·16으로 줄인다.

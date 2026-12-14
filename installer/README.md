@@ -22,7 +22,7 @@ iscc installer\Doleun_Zip.iss
 
 - 결과물: `dist\Doleun_Zip-1.0.1-setup.exe`
 - 설치 위치: `%LOCALAPPDATA%\Programs\Doleun_Zip`
-- 설정: `%APPDATA%\Doleun_Zip\settings.json` (제거해도 남긴다)
+- 설정: `%APPDATA%\Doleun_Zip\settings.json` (제거 시 `%APPDATA%\Doleun_Zip`도 삭제)
 - 제거 시 `--unregister`로 HKCU 우클릭 메뉴와 `.zip` 연결을 지운다.
 
 ## 확인

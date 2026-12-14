@@ -11,6 +11,10 @@ cargo run -- --compress "C:\path\to\file"
 cargo test
 ```
 
+## 확인
+
+- 문서 검사: `node ../../Doleun_Rules/scripts/check-docs.mjs .`
+
 ## 설치 파일
 
 ```powershell

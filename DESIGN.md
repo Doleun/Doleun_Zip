@@ -1,6 +1,6 @@
 # Doleun_Zip DESIGN
 
-> 최종 갱신: 2026-12-14
+> 최종 갱신: 2026-12-15
 > 공통 정체성: `../../Doleun_Rules/DESIGN.md`
 > 이 문서는 이 프로젝트에만 있는 화면·데이터·구조만. 공통 토큰·패턴은 HQ를 따른다.
 
@@ -19,7 +19,7 @@
 - **아이콘**: HQ `../../Doleun_Rules/DESIGN.md` §8.
   원본 `assets/icons/app-icon.svg`, accent Teal `#2A9D8F`, 16px 확인 완료.
 - **창 크롬**: **Integrated 타이틀바** 기본 (Native는 fallback). 햄버거는 최좌측, 경로는 중앙, 창 버튼은 우측. 앱 이름은 About·작업표시줄에만.
-- **About**: 설정 모달의 "정보" 섹션에 앱 이름 + `VERSION` + 저장소 주소.
+- **About**: 설정 모달의 "정보" 섹션에 앱 이름 + `VERSION` + 저장소 주소 + 라이선스(Pretendard · SIL Open Font License 1.1).
 - **창 크기**: 기본 900×600, 최소 760×480.
 
 > 색·타입 스케일·4px 간격·radius·컨트롤 높이·다크 모드·포커스 링은 `../../Doleun_Rules/DESIGN.md` §1을 따른다.
@@ -46,7 +46,6 @@
 - **사이드바**: 왼쪽 폴더 구조, 폭 240~280(기본 260), 접기 가능. 트리 들여쓰기 14, `폴더`·`이름` 헤더 같은 baseline, 선택 20% 파랑+흰 글자 80%. 클릭 이동, 폴더 더블클릭 진입, `..`/`↑ 상위`로 올라가기.
 - **목록 열**: 이름 · 크기 · 압축 크기 · 수정일. 현재 폴더의 바로 아래 항목만 표시. 폴더 먼저, 그다음 파일.
 - **정렬**: 자연 정렬(`1, 2, 10, 11`). 폴더와 파일 각각 적용.
-- **콘텐츠 최대 폭**: 문서·뷰어 750(가운데), 목록은 전체 폭.
 - **행 높이**: 34px(32~36), 헤더 32px. 선택은 `selection`, 현재 항목은 왼쪽 2px primary bar.
 - **이미지 파일 더블클릭**: 별도 **이미지 뷰어 창**을 연다. (미리보기 패널 없음)
 - **삭제·이름변경**: 파일 항목을 선택했을 때만 활성. **압축은 탐색기 우클릭이 주 진입점**이다.
@@ -75,7 +74,7 @@
 **설계 제약**
 - 이미지 디코딩은 UI 스레드 밖에서 한다. 다음 2~3장을 미리 읽어(프리페치) 넘길 때 끊기지 않게 한다.
 - 캐시는 앞뒤 2~3장만, **화면 크기로 축소해 보관**하고 원본은 버린다. 큰 스캔 이미지에서 메모리가 터지지 않게 한다.
-- 7z은 솔리드 블록일 수 있으므로 뷰어용 디코딩은 순차 접근을 전제로 한다. RAR은 1차 제외.
+- 7z은 솔리드 블록일 수 있으므로 뷰어용 디코딩은 순차 접근을 전제로 한다. RAR은 지원하지 않는다.
 - 미지원 이미지 형식은 뷰어 창에 명확히 안내한다.
 
 ### 1.3 모달
@@ -126,11 +125,14 @@
 
 | 대상 | 키 | 명령 |
 |---|---|---|
-| ZIP 우클릭 풀기 | `HKCU\Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
-| 7z 우클릭 풀기 | `...\.7z\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
+| ZIP 우클릭 "여기에 풀기" | `HKCU\Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
+| 7z 우클릭 "여기에 풀기" | `...\.7z\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
+| ZIP "폴더명으로 풀기" | `...\.zip\shell\Doleun_Zip.ExtractFolder` | `"<exe>" --extract "%1" %*` |
+| 7z "폴더명으로 풀기" | `...\.7z\shell\Doleun_Zip.ExtractFolder` | `"<exe>" --extract "%1" %*` |
 | 우클릭 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.Compress` | `"<exe>" --compress "%1" %*` |
 | 폴더명으로 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow` | `"<exe>" --compress-now "%1" %*` |
-| .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip` | `"<exe>" "%1"` |
+| .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip`, `.zip\OpenWithProgids`에 `Doleun_Zip.zip` | `"<exe>" "%1"` |
+| 앱 연결 | `HKCU\Software\Classes\Applications\doleun_zip.exe` (SupportedTypes `.zip`) | `"<exe>" "%1"` |
 
 - `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (100개 초과는 `AGENTS.md` "이 프로젝트에서만" 참고)
 - 탐색기는 다중 선택 시 파일마다 프로세스를 띄우므로, `--compress-now`는 로컬 소켓으로 잠깐 모아 하나의 ZIP으로 묶는다.
@@ -142,7 +144,7 @@
 - 압축은 **4MB 블록을 여러 스레드로 병렬 처리**한다. 비밀번호(AES)·4GB 초과·65,535개 초과는 기존 순차 경로로 자동 대체.
 - 등록/해제는 앱 설정에서 토글한다.
 - **COM 셸 확장 DLL을 만들지 않는다.**
-- `.rar`은 1차에서 등록하지 않는다.
+- RAR은 지원하지 않으므로 `.rar`은 등록하지 않는다.
 
 ## 2. 데이터
 
@@ -161,6 +163,8 @@
 
 - 비밀번호는 저장하지 않는다.
 - 설정이 깨졌으면 기본값으로 시작하고 조용히 새로 쓴다. (UTF-8 BOM 허용)
+- 저장 시 직전 파일을 `settings.json.bak`으로 백업하고, 읽기 실패 시 백업을 읽는다.
+- 테스트는 `DOLEUN_ZIP_SETTINGS_DIR` 환경변수로 실제 설정 폴더와 격리한다.
 
 ## 3. 구조
 
@@ -184,6 +188,13 @@ src/
 │  ├─ path_guard.rs      # 형식 공통 경로 탈출 차단
 │  ├─ zip_archive.rs     # zip 9.9: 목록·풀기·만들기·암호·분할·내부 편집
 │  └─ sevenz.rs          # sevenz-rust2: 목록·풀기
+assets/
+├─ fonts/                # Pretendard Regular/SemiBold + 라이선스
+└─ icons/                # app-icon.svg·png·ico, render.html, README
+scripts/
+└─ release.ps1           # 릴리스 빌드 · 설치파일 · SHA-256 · latest.json
+tests/
+└─ fixtures/             # 테스트용 ZIP 샘플
 installer/
 ├─ Doleun_Zip.iss        # Inno Setup 설치 스크립트
 └─ README.md
@@ -191,25 +202,17 @@ installer/
 
 ## 4. 외부 의존성 / 라이브러리
 
-| 이름 | 버전 | 용도 | 이유 |
-|---|---|---|---|
-| `eframe` / `egui` | 0.38 | UI | 네이티브 단일 exe, MIT/Apache, 가벼움 |
-| `zip` | 9.9 | ZIP 생성·풀기·암호·ZIP64·내부 편집 | 순수 Rust, AES-256, 한글 암호 |
-| `sevenz-rust2` | 0.27 | 7z 목록·풀기 | 순수 Rust |
-| `image` | 0.25 | 이미지 디코딩 | jpg/png/gif/bmp/webp |
-| `rfd` | 0.18 | 파일·폴더 선택 | Windows 기본 대화상자 |
-| `serde` / `serde_json` | 최신 | 설정 저장 | 표준 |
-| `winreg` | 0.56 | HKCU 등록 | 셸 메뉴·파일 연결 |
-| Inno Setup | 7.1.1 | 설치 파일 | per-user, 제거 정리 |
-
-- 외부 `7z.exe`·`7z.dll`을 쓰지 않는다. (RAR 제외)
-- `zip`은 `deflate-flate2-zlib-rs` + `aes-crypto` feature만 켠다.
+- 의존성·버전은 `Cargo.toml`이 기준이다.
+- `eframe` / `egui` — 네이티브 단일 exe, MIT/Apache, 가볍다.
+- `zip` — 순수 Rust, AES-256·한글 암호·ZIP64·분할·내부 편집. 필요한 feature만 켠다.
+- `sevenz-rust2` — 순수 Rust 7z 풀기. 외부 `7z.exe`·`7z.dll`을 쓰지 않는다.
+- `serde` / `serde_json` — 표준 설정 JSON 직렬화.
 
 ## 5. 보안 · 경로 탈출
 
 - **모든 형식**에서 목록을 먼저 읽고, 각 항목 경로를 `safe_relative_path`로 검증한다.
 - `..`·절대 경로·드라이브 문자·UNC가 있으면 그 항목을 풀지 않고 **아카이브 전체를 거부**하고 이유를 보여준다.
-- 대상 폴더 밖으로 나가는 심볼릭 링크는 만들지 않는다.
+- 심볼릭 링크는 만들지 않는다. ZIP·7z 모두 디렉터리와 일반 파일만 생성한다.
 - 암호는 메모리에만 두고 저장·로그하지 않는다.
 
 ## 6. 설계 체크리스트
