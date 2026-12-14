@@ -1,5 +1,5 @@
 ﻿#define MyAppName "Doleun_Zip"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Doleun"
 #define MyAppExeName "doleun_zip.exe"
 
@@ -29,9 +29,6 @@ Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
-[InstallDelete]
-Type: filesandordirs; Name: "{localappdata}\Programs\DoleunZip"
-
 [Files]
 Source: "..\target\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\icons\app-icon.ico"; DestDir: "{app}"; DestName: "icon.ico"; Flags: ignoreversion
@@ -46,10 +43,8 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM {#MyAppExeName}"; Flags: runhidden; RunOnceId: "CloseRunningApp"
-Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM doleunzip.exe"; Flags: runhidden; RunOnceId: "CloseLegacyApp"
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--unregister"; Flags: runhidden; RunOnceId: "UnregisterAssociations"
 Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden; RunOnceId: "RefreshShellIcons"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{userappdata}\Doleun_Zip"
-Type: filesandordirs; Name: "{userappdata}\DoleunZip"

@@ -20,7 +20,7 @@ cargo build --release
 iscc installer\Doleun_Zip.iss
 ```
 
-- 결과물: `dist\Doleun_Zip-1.0.0-setup.exe`
+- 결과물: `dist\Doleun_Zip-1.0.1-setup.exe`
 - 설치 위치: `%LOCALAPPDATA%\Programs\Doleun_Zip`
 - 설정: `%APPDATA%\Doleun_Zip\settings.json` (제거해도 남긴다)
 - 제거 시 `--unregister`로 HKCU 우클릭 메뉴와 `.zip` 연결을 지운다.
@@ -46,8 +46,8 @@ iscc installer\Doleun_Zip.iss
 4. GitHub Release를 만든다.
 
 ```powershell
-gh release create v1.0.0 "dist\Doleun_Zip-1.0.0-setup.exe" "dist\latest.json" `
-  --title "Doleun_Zip 1.0.0"
+gh release create v1.0.1 "dist\Doleun_Zip-1.0.1-setup.exe" "dist\latest.json" `
+  --title "Doleun_Zip 1.0.1"
 ```
 
 - 공개 저장소여야 앱이 토큰 없이 확인할 수 있다.
