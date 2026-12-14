@@ -1,7 +1,8 @@
 # DoleunZip DESIGN
 
-> 최종 갱신: 2026-12-11
+> 최종 갱신: 2026-12-14
 > 공통 정체성: `../../Doleun_Rules/DESIGN.md`
+> 이 문서는 이 프로젝트에만 있는 화면·데이터·구조만. 공통 토큰·패턴은 HQ를 따른다.
 
 ## 0. 플랫폼 / 배포
 
@@ -13,9 +14,9 @@
   - 레지스트리: `HKCU`만 사용. `HKLM`을 건드리지 않는다.
 - **레이아웃 패밀리**: B. 데스크톱 유틸 셸 (`../../Doleun_Rules/DESIGN.md` §4·§7)
 - **레퍼런스 1개**: **DoleunGroupware** (Linear풍)
-- **톤 / 밀도**: 차분하고 촘촘하게. 파랑 `#2563EB` 포인트, 회색 배경, 카드 최소화, 애니메이션 150ms 이하.
-- **폰트**: **Pretendard → system-ui**. 다른 폰트로 대체하지 않는다. Pretendard 파일을 앱에 포함한다.
-- **아이콘**: 오른쪽 아래 돌은 배지 (중심 790,790 · r150). `../../Doleun_Rules/DESIGN.md` §8 기준.
+- **톤 / 밀도**: 차분하고 촘촘하게. 애니메이션 150ms 이하.
+- **폰트**: HQ `../../Doleun_Rules/DESIGN.md` §1. Pretendard 파일을 앱에 포함한다.
+- **아이콘**: HQ `../../Doleun_Rules/DESIGN.md` §8.
   원본 `assets/icons/app-icon.svg`, accent Teal `#2A9D8F`, 16px 확인 완료.
 - **창 크롬**: **Integrated 타이틀바** 기본 (Native는 fallback). 햄버거는 최좌측, 경로는 중앙, 창 버튼은 우측. 앱 이름은 About·작업표시줄에만.
 - **About**: 설정 모달의 "정보" 섹션에 앱 이름 + `VERSION` + 저장소 주소.
