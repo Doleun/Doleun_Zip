@@ -16,8 +16,10 @@ cargo build --release
 
 ## 빌드
 
+`winget` 설치는 PATH에 추가하지 않으므로 설치 경로를 직접 실행한다. (Inno Setup 7이 PATH에 있으면 `iscc installer\Doleun_Zip.iss`도 된다)
+
 ```powershell
-iscc installer\Doleun_Zip.iss
+& "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" installer\Doleun_Zip.iss
 ```
 
 - 결과물: `dist\Doleun_Zip-<VERSION>-setup.exe`

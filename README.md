@@ -3,6 +3,12 @@
 ZIP/7z를 열고 풀며, 탐색기 우클릭으로 바로 푸는 개인용 경량 압축 프로그램.
 앱 이름·폴더·저장소 모두 **Doleun_Zip**이다.
 
+## 준비 (새 PC)
+
+- Git, Rust(`cargo`), Node(`node`) 설치
+- 설치 파일 빌드: `winget install --id JRSoftware.InnoSetup.7 -e`
+- GitHub 릴리스: `winget install --id GitHub.cli -e` 후 `gh auth login`
+
 ## 실행
 
 ```powershell
@@ -19,7 +25,7 @@ cargo test
 
 ```powershell
 cargo build --release
-iscc installer\Doleun_Zip.iss
+& "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" installer\Doleun_Zip.iss
 # 결과: dist\
 ```
 
