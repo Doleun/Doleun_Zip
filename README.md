@@ -40,5 +40,5 @@ cargo build --release
 ## 메모
 
 - 정책은 `AGENTS.md`, 진행은 `TODO.md`, 결정은 `DECISIONS.md`.
-- 디자인 기준은 `../../Doleun_Rules/DESIGN.md`.
+- 화면 확인 항목은 `QA_CHECKLIST.md`, 디자인 기준은 `../../Doleun_Rules/DESIGN.md`.
 - 공개 저장소다. `.env`에 비밀값을 넣지 않는다.

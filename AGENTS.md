@@ -4,6 +4,7 @@
 - 실행: `cargo run -- "C:\path\to\file.zip"`
 - 확인: `cargo test`
 - 공개 저장소다. `.env`에 비밀값 금지. (업데이터가 public raw/releases를 읽음)
+- QA: 사용자 확인 항목은 `QA_CHECKLIST.md`에 누적한다. (`[x]`는 사용자 실제 화면 확인만)
 - OS 통합: HKCU 테스트 키는 prefix를 붙이고 끝나면 복구한다. 설치/제거 테스트는 사전 허용.
 - 릴리스: `scripts/release.ps1`, 내가 "릴리스"라고 할 때만.
 - 버전: HQ `AGENTS.md` 공통 규칙을 따른다. (`VERSION` 원본, "릴리스해" 때 계산·반영)
