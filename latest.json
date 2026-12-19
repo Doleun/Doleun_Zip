@@ -1,6 +1,6 @@
 {
-    "version":  "1.6.1",
-    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.6.1/Doleun_Zip-1.6.1-setup.exe?v=eac328ed",
-    "sha256":  "eac328ed44a116c7e9bd5503f7615ae7762fe1ebfef65a1220eb2f076c80595b",
-    "notes":  "기본 앱 선택 창 직접 열기·자동 업데이트 재실행 수정"
+    "version":  "1.6.2",
+    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.6.2/Doleun_Zip-1.6.2-setup.exe?v=1cfda7fd",
+    "sha256":  "1cfda7fd3ace045cd8cd38df1197095b6c45d7307e7237ec0c68e7d910359ee0",
+    "notes":  "기본 앱 선택 창 직접 열기·연결창 확인 후 앱 실행"
 }
