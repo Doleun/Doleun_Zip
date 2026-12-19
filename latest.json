@@ -1,6 +1,6 @@
 {
-    "version":  "1.5.0",
-    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.5.0/Doleun_Zip-1.5.0-setup.exe?v=4d858917",
-    "sha256":  "4d8589177b9d1ecea538daa4ba91c2c271f6031ea6759d0d8ef75d1f72723cc5",
-    "notes":  "각자 폴더에 풀기 메뉴·중복 실행 오류 수정"
+    "version":  "1.6.0",
+    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.6.0/Doleun_Zip-1.6.0-setup.exe?v=44d1cd0b",
+    "sha256":  "44d1cd0badbcf20477dfa543ff22cf7de0abe44f2a4fb80ae26b2ecda67920ee",
+    "notes":  "설치 후 확장자 연결 창·기본 앱 안내 배너"
 }
