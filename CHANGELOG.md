@@ -2,6 +2,15 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [Unreleased]
+
+### Changed
+
+- `QA_CHECKLIST.md`를 HQ 새 형식(섹션-번호 ID, 번호 단계)으로 정리.
+- DESIGN 모달 닫기 안내를 실제 동작에 맞춤.
+- README·installer/README 릴리스 절차에 annotated tag 단계 추가.
+- `.env`를 Git에서 제외하고 `.env.example`만 커밋하도록 변경.
+
 ## [1.0.2] - 2026-12-19
 
 ### Changed

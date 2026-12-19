@@ -44,11 +44,14 @@ cargo build --release
 1. `CHANGELOG.md` `[Unreleased]`에 변경을 적고 `VERSION`만 고친다. (`Cargo.toml`·`installer\Doleun_Zip.iss`은 수동으로 고치지 않는다)
 2. `scripts\release.ps1`을 실행한다.
    - `Cargo.toml`·`installer\Doleun_Zip.iss` 버전을 `VERSION` 값으로 맞추고, 릴리스 빌드, 설치 파일, SHA-256, `latest.json`을 만든다.
-3. `latest.json`을 커밋·push 한다.
-4. GitHub Release를 만든다.
+3. `VERSION`·`CHANGELOG.md`·`Cargo.toml`·`installer\Doleun_Zip.iss`·`latest.json`을 커밋·push 한다.
+4. annotated tag를 만들어 push 한다.
+5. GitHub Release를 만든다.
 
 ```powershell
 $version = (Get-Content VERSION -Raw -Encoding UTF8).Trim()
+git tag -a "v$version" -m "Doleun_Zip $version"
+git push origin "v$version"
 gh release create "v$version" "dist\Doleun_Zip-$version-setup.exe" "dist\latest.json" `
   --title "Doleun_Zip $version"
 ```

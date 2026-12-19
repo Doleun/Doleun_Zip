@@ -35,10 +35,11 @@ cargo build --release
 - 릴리스:
   1. `CHANGELOG.md` `[Unreleased]`에 변경을 적고 `VERSION`만 고친다. (`Cargo.toml`·`installer\Doleun_Zip.iss`은 수동으로 고치지 않는다)
   2. "릴리스해"라고 요청하면 `scripts\release.ps1`이 `Cargo.toml`·`installer\Doleun_Zip.iss`·`latest.json`을 `VERSION` 값으로 채운다.
-  3. `latest.json` 커밋·push → `gh release create`
+  3. `VERSION`·`CHANGELOG.md`·`Cargo.toml`·`installer\Doleun_Zip.iss`·`latest.json`을 커밋·push하고 annotated tag `v<버전>`을 만들어 push한다.
+  4. `gh release create`로 설치 파일과 `latest.json`을 GitHub Release에 올린다.
 
 ## 메모
 
 - 정책은 `AGENTS.md`, 진행은 `TODO.md`, 결정은 `DECISIONS.md`.
 - 화면 확인 항목은 `QA_CHECKLIST.md`, 디자인 기준은 `../../Doleun_Rules/DESIGN.md`.
-- 공개 저장소다. `.env`에 비밀값을 넣지 않는다.
+- 공개 저장소다. `.env`·비밀값을 Git에 올리지 않는다. (키 이름 예시만 `.env.example`에 둔다)
