@@ -52,7 +52,7 @@ Get-ChildItem "dist\Doleun_Zip-*-setup.exe" -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -ne $newSetupName } |
     Remove-Item -Force
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
-$url = "https://github.com/Doleun/Doleun_Zip/releases/download/v$version/Doleun_Zip-$version-setup.exe?v=$($hash.Substring(0, 8))"
+$url = "https://github.com/DoleunDev/Doleun_Zip/releases/download/v$version/Doleun_Zip-$version-setup.exe?v=$($hash.Substring(0, 8))"
 
 $manifest = [ordered]@{
     version = $version
