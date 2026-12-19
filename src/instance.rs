@@ -60,7 +60,12 @@ pub fn start(command: Command) -> Result<Start, String> {
                 thread::spawn(move || listen(listener, tx, repaint_thread));
                 return Ok(Start::Primary(Instance { rx, repaint }));
             }
-            Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::AddrInUse | std::io::ErrorKind::PermissionDenied
+                ) =>
+            {
                 thread::sleep(Duration::from_millis(50));
             }
             Err(error) => {

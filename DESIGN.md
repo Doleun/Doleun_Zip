@@ -130,6 +130,8 @@
 | 7z 우클릭 "여기에 풀기" | `...\.7z\shell\Doleun_Zip.Extract` | `"<exe>" --extract "%1" %*` |
 | ZIP "폴더명으로 풀기" | `...\.zip\shell\Doleun_Zip.ExtractFolder` | `"<exe>" --extract "%1" %*` |
 | 7z "폴더명으로 풀기" | `...\.7z\shell\Doleun_Zip.ExtractFolder` | `"<exe>" --extract "%1" %*` |
+| ZIP "각자 폴더에 풀기" | `...\.zip\shell\Doleun_Zip.ExtractEach` | `"<exe>" --extract "%1" %*` |
+| 7z "각자 폴더에 풀기" | `...\.7z\shell\Doleun_Zip.ExtractEach` | `"<exe>" --extract "%1" %*` |
 | 우클릭 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.Compress` | `"<exe>" --compress "%1" %*` |
 | 폴더명으로 압축 | `HKCU\Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow` | `"<exe>" --compress-now "%1" %*` |
 | .zip 연결 | `HKCU\Software\Classes\.zip` → `Doleun_Zip.zip`, `.zip\OpenWithProgids`에 `Doleun_Zip.zip` | `"<exe>" "%1"` |
@@ -137,6 +139,8 @@
 
 - `MultiSelectModel=Player`로 여러 항목을 한 번에 받는다. (100개 초과는 `TODO.md` `할 일 후보` 참고)
 - 탐색기는 다중 선택 시 파일마다 프로세스를 띄우므로, `--compress-now`는 로컬 소켓으로 잠깐 모아 하나의 ZIP으로 묶는다.
+- `각자 폴더에 풀기`는 여러 압축 파일을 선택했을 때 각각 `<압축파일명>` 폴더에 푼다. 같은 이름 폴더가 있으면 `(2)`를 붙이고, `여기에 풀기`·`폴더명으로 풀기`와 동작은 같으며 메뉴 이름만 다르다.
+- 모으기 소켓은 작업 창이 뜨면 닫는다. 한 작업이 진행 중일 때 다른 우클릭 작업을 실행해도 오류 없이 별도 창에서 진행한다.
 - 우클릭 압축/풀기는 **작은 상태창**에서 진행한다.
   - 전체·현재 항목 진행률, 경과/예상 시간, 현재 파일명, 취소.
   - 성공하면 1초 뒤 자동으로 닫고, 오류는 창을 유지한다.

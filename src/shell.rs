@@ -9,6 +9,10 @@ const ZIP_FOLDER_VERB: &str =
     r"Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.ExtractFolder";
 const SEVENZ_FOLDER_VERB: &str =
     r"Software\Classes\SystemFileAssociations\.7z\shell\Doleun_Zip.ExtractFolder";
+const ZIP_EACH_VERB: &str =
+    r"Software\Classes\SystemFileAssociations\.zip\shell\Doleun_Zip.ExtractEach";
+const SEVENZ_EACH_VERB: &str =
+    r"Software\Classes\SystemFileAssociations\.7z\shell\Doleun_Zip.ExtractEach";
 const COMPRESS_VERB: &str = r"Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.Compress";
 const COMPRESS_NOW_VERB: &str =
     r"Software\Classes\AllFileSystemObjects\shell\Doleun_Zip.CompressNow";
@@ -26,6 +30,8 @@ pub fn register_all(exe: &Path) -> Result<(), String> {
     register_extract(SEVENZ_VERB, exe, "여기에 풀기")?;
     register_extract(ZIP_FOLDER_VERB, exe, "폴더명으로 풀기")?;
     register_extract(SEVENZ_FOLDER_VERB, exe, "폴더명으로 풀기")?;
+    register_extract(ZIP_EACH_VERB, exe, "각자 폴더에 풀기")?;
+    register_extract(SEVENZ_EACH_VERB, exe, "각자 폴더에 풀기")?;
     register_compress(exe)?;
     register_compress_now(exe)?;
     notify_shell_changed();
@@ -37,6 +43,8 @@ pub fn unregister_all() -> Result<(), String> {
     unregister_key(SEVENZ_VERB)?;
     unregister_key(ZIP_FOLDER_VERB)?;
     unregister_key(SEVENZ_FOLDER_VERB)?;
+    unregister_key(ZIP_EACH_VERB)?;
+    unregister_key(SEVENZ_EACH_VERB)?;
     unregister_key(COMPRESS_VERB)?;
     unregister_key(COMPRESS_NOW_VERB)?;
     unregister_key(COMPRESS_NOW_LEGACY)?;
@@ -372,6 +380,8 @@ pub fn is_registered() -> bool {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     hkcu.open_subkey(ZIP_VERB).is_ok()
         && hkcu.open_subkey(SEVENZ_VERB).is_ok()
+        && hkcu.open_subkey(ZIP_EACH_VERB).is_ok()
+        && hkcu.open_subkey(SEVENZ_EACH_VERB).is_ok()
         && hkcu.open_subkey(COMPRESS_VERB).is_ok()
         && hkcu.open_subkey(COMPRESS_NOW_VERB).is_ok()
 }

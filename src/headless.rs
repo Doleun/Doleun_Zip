@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, HashSet};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,7 +7,9 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use interprocess::local_socket::{GenericNamespaced, ListenerOptions, Stream, prelude::*};
+use interprocess::local_socket::{
+    GenericNamespaced, ListenerNonblockingMode, ListenerOptions, Stream, prelude::*,
+};
 
 use crate::archive::{self, CompressOptions, CompressionLevel, Event, ZipTask};
 use crate::util::unique_zip_destination;
@@ -57,7 +59,7 @@ pub fn collect_paths(paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String
 fn coalesce(socket: &str, paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, String> {
     let name = socket
         .to_ns_name::<GenericNamespaced>()
-        .map_err(|error| format!("압축 모음 소켓 이름을 만들지 못했습니다: {error}"))?;
+        .map_err(|_| "작업을 준비하지 못했습니다.".to_string())?;
 
     for _ in 0..COALESCE_TRIES {
         if let Ok(stream) = Stream::connect(name.clone()) {
@@ -68,16 +70,23 @@ fn coalesce(socket: &str, paths: Vec<PathBuf>) -> Result<Option<Vec<PathBuf>>, S
 
         match ListenerOptions::new().name(name.clone()).create_sync() {
             Ok(listener) => return collect(listener, paths).map(Some),
-            Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {
+            Err(error) if is_socket_contention(&error) => {
                 thread::sleep(COALESCE_RETRY);
             }
-            Err(error) => {
-                return Err(format!("압축 모음 소켓을 만들지 못했습니다: {error}"));
+            Err(_) => {
+                return Err("작업 창을 열지 못했습니다. 잠시 후 다시 시도해 주세요.".to_string());
             }
         }
     }
 
     Ok(Some(paths))
+}
+
+fn is_socket_contention(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::AddrInUse | io::ErrorKind::PermissionDenied
+    )
 }
 
 fn forward(stream: Stream, paths: &[PathBuf]) -> bool {
@@ -99,29 +108,36 @@ fn collect(
     listener: LocalSocketListener,
     mut paths: Vec<PathBuf>,
 ) -> Result<Vec<PathBuf>, String> {
-    let accepting = Arc::new(AtomicBool::new(true));
+    listener
+        .set_nonblocking(ListenerNonblockingMode::Accept)
+        .map_err(|_| "작업을 준비하지 못했습니다.".to_string())?;
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_flag = stop.clone();
     let (tx, rx) = mpsc::channel();
-    let accept_flag = accepting.clone();
 
-    thread::spawn(move || {
-        for connection in listener.incoming().flatten() {
-            let mut reader = BufReader::new(connection);
-            let mut line = String::new();
-            if reader.read_line(&mut line).is_err() {
-                continue;
-            }
-
-            let accepted = accept_flag.load(Ordering::SeqCst);
-            let _ = reader
-                .get_mut()
-                .write_all(if accepted { b"ok\n" } else { b"no\n" });
-            if !accepted {
-                continue;
-            }
-
-            if let Ok(incoming) = serde_json::from_str::<Vec<PathBuf>>(line.trim()) {
-                if tx.send(incoming).is_err() {
-                    break;
+    let accept_thread = thread::spawn(move || {
+        while !stop_flag.load(Ordering::SeqCst) {
+            match listener.accept() {
+                Ok(connection) => {
+                    let mut reader = BufReader::new(connection);
+                    let mut line = String::new();
+                    if reader.read_line(&mut line).is_err() {
+                        continue;
+                    }
+                    if reader.get_mut().write_all(b"ok\n").is_err() {
+                        continue;
+                    }
+                    if let Ok(incoming) = serde_json::from_str::<Vec<PathBuf>>(line.trim()) {
+                        if tx.send(incoming).is_err() {
+                            break;
+                        }
+                    }
+                }
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    thread::sleep(Duration::from_millis(5));
+                }
+                Err(_) => {
+                    thread::sleep(Duration::from_millis(5));
                 }
             }
         }
@@ -138,7 +154,8 @@ fn collect(
             Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => break,
         }
     }
-    accepting.store(false, Ordering::SeqCst);
+    stop.store(true, Ordering::SeqCst);
+    let _ = accept_thread.join();
 
     Ok(dedupe_existing(paths))
 }
@@ -292,6 +309,39 @@ mod tests {
         let file = fs::File::open(&zip_path).unwrap();
         let archive = zip::ZipArchive::new(file).unwrap();
         assert_eq!(archive.len(), 3);
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn coalesce_releases_socket_after_collect() {
+        let root = std::env::temp_dir().join(format!(
+            "doleun_zip-headless-socket-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let file = root.join("a.zip");
+        fs::write(&file, b"zip").unwrap();
+        let socket = format!(
+            "doleun_zip-test-socket-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        );
+
+        let first = coalesce(&socket, vec![file.clone()]);
+        assert!(first.is_ok());
+        assert_eq!(first.unwrap().unwrap().len(), 1);
+
+        let second = coalesce(&socket, vec![file.clone()]);
+        assert!(second.is_ok());
+        assert_eq!(second.unwrap().unwrap().len(), 1);
 
         let _ = fs::remove_dir_all(&root);
     }
