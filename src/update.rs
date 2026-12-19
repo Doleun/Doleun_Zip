@@ -343,6 +343,13 @@ impl UpdateController {
         self.download_rx.is_some()
     }
 
+    pub fn showing_notice(&self) -> bool {
+        self.is_downloading()
+            || self.available.as_ref().is_some_and(|manifest| {
+                self.dismissed.as_deref() != Some(manifest.version.as_str())
+            })
+    }
+
     pub fn start_check(&mut self, ctx: &egui::Context, viewport: egui::ViewportId, manual: bool) {
         if self.is_checking() || self.is_downloading() {
             return;
@@ -517,12 +524,12 @@ impl UpdateController {
     }
 
     pub fn window(&mut self, ctx: &egui::Context) {
+        if !self.showing_notice() {
+            return;
+        }
         let Some(manifest) = self.available.clone() else {
             return;
         };
-        if self.dismissed.as_deref() == Some(manifest.version.as_str()) && !self.is_downloading() {
-            return;
-        }
 
         let mut open = true;
         let mut later = false;
@@ -620,5 +627,20 @@ mod tests {
     #[test]
     fn formats_sha256_hex() {
         assert_eq!(hex(&[0x00, 0x0f, 0xff]), "000fff");
+    }
+
+    #[test]
+    fn notice_hidden_after_dismiss() {
+        let manifest: Manifest = serde_json::from_str(
+            r#"{"version":"0.2.0","url":"https://github.com/DoleunDev/Doleun_Zip/releases/download/v0.2.0/Doleun_Zip-0.2.0-setup.exe","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes":"test"}"#,
+        )
+        .unwrap();
+        let mut update = UpdateController {
+            available: Some(manifest),
+            ..Default::default()
+        };
+        assert!(update.showing_notice());
+        update.dismissed = Some("0.2.0".to_string());
+        assert!(!update.showing_notice());
     }
 }

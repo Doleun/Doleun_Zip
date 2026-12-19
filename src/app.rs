@@ -255,8 +255,7 @@ impl App {
             }
         }
 
-        if !compact
-            && app.settings.update_check
+        if app.settings.update_check
             && update::update_due(app.settings.last_update_check)
             && update::auto_check_available()
         {
@@ -2689,13 +2688,26 @@ impl App {
             }
         }
 
-        if let Some(close_at) = self.close_at {
+        if self.close_at.is_some() {
             let now = Instant::now();
-            if now >= close_at {
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                return;
+            let waiting_for_notice = self.task.is_none()
+                && !self.password.open
+                && self.update.showing_notice();
+            let waiting_for_check = self.compact_done
+                && self.task.is_none()
+                && self.update.is_checking()
+                && self
+                    .close_at
+                    .is_some_and(|close_at| now < close_at + Duration::from_secs(2));
+            if waiting_for_notice || waiting_for_check {
+                ctx.request_repaint_after(Duration::from_millis(100));
+            } else if let Some(close_at) = self.close_at {
+                if now >= close_at {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    return;
+                }
+                ctx.request_repaint_after(close_at - now);
             }
-            ctx.request_repaint_after(close_at - now);
         }
 
         egui::CentralPanel::default()
@@ -2974,13 +2986,6 @@ impl eframe::App for App {
 
         self.poll_task(&ctx);
         self.poll_instance();
-        if self.compact {
-            self.compact_ui(ui, &ctx);
-            return;
-        }
-        self.handle_window_resize(&ctx);
-        self.track_window(&ctx);
-        self.update_window_title(&ctx);
         self.update.poll();
         if self.update.take_retry() {
             self.update.retry_check(&ctx);
@@ -2988,13 +2993,22 @@ impl eframe::App for App {
         if self.update.is_downloading() {
             ctx.request_repaint_after(Duration::from_millis(80));
         }
-
         if let Some(path) = self.update.take_ready() {
             match update::launch_installer(&path) {
                 Ok(()) => std::process::exit(0),
                 Err(error) => self.update.set_error(error),
             }
         }
+        if self.compact {
+            self.compact_ui(ui, &ctx);
+            if self.task.is_none() && !self.password.open {
+                self.update.window(&ctx);
+            }
+            return;
+        }
+        self.handle_window_resize(&ctx);
+        self.track_window(&ctx);
+        self.update_window_title(&ctx);
         self.top_bar(ui);
         self.status_bar(ui);
         self.central(ui);
