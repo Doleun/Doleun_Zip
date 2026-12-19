@@ -2,6 +2,18 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
+## [Unreleased]
+
+### Added
+
+- 설치 후 `Doleun_Zip 파일 확장자 연결` 창 추가(`--associate`). 확장자 목록은 한 곳에서 관리한다.
+- 메인 창 상단에 기본 앱 변경 안내 배너 추가. 배너를 누르면 Windows 기본 앱 화면을 연다.
+- Windows 기본 앱 목록에 보이도록 `RegisteredApplications`·`Capabilities` 등록 추가.
+
+### Changed
+
+- 설치 옵션의 `.zip 파일을 연결` 체크박스를 설치 후 파일 확장자 연결 창으로 옮김.
+
 ## [1.5.0] - 2026-12-19
 
 ### Added

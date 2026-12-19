@@ -34,6 +34,17 @@ fn main() -> eframe::Result {
         return Ok(());
     }
 
+    if first.as_deref() == Some(std::ffi::OsStr::new("--associate")) {
+        return run_app(
+            LaunchMode::Associate,
+            None,
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            None,
+        );
+    }
+
     if first.as_deref() == Some(std::ffi::OsStr::new("--compress-now")) {
         let mut quiet = false;
         let mut paths = Vec::new();
@@ -152,6 +163,7 @@ fn run_app(
         LaunchMode::Compress => ("Doleun_Zip - 압축", [640.0, 330.0], [560.0, 300.0]),
         LaunchMode::Extract => ("Doleun_Zip - 풀기", [620.0, 320.0], [520.0, 280.0]),
         LaunchMode::CompressNow => ("Doleun_Zip - 압축", [620.0, 320.0], [520.0, 280.0]),
+        LaunchMode::Associate => ("Doleun_Zip - 파일 확장자 연결", [520.0, 320.0], [480.0, 300.0]),
         LaunchMode::Normal => ("Doleun_Zip", [900.0, 600.0], [760.0, 480.0]),
     };
 

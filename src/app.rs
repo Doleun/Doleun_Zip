@@ -19,6 +19,7 @@ pub enum LaunchMode {
     Extract,
     Compress,
     CompressNow,
+    Associate,
 }
 
 enum TaskKind {
@@ -131,6 +132,8 @@ pub struct App {
     instance_rx: Option<Receiver<instance::Command>>,
     window_pending: Option<([f32; 2], [f32; 2], Instant)>,
     delete_confirm: bool,
+    association_selected: Vec<bool>,
+    association_banner_dismissed: bool,
 }
 
 impl App {
@@ -144,6 +147,10 @@ impl App {
         mode: LaunchMode,
     ) -> Self {
         let settings = Settings::load();
+        let association_selected = shell::ASSOCIATION_TARGETS
+            .iter()
+            .map(|target| target.ext == ".zip" && settings.zip_association)
+            .collect();
         theme::apply(&cc.egui_ctx, settings.theme);
         #[cfg(windows)]
         {
@@ -224,6 +231,8 @@ impl App {
             instance_rx,
             window_pending: None,
             delete_confirm: false,
+            association_selected,
+            association_banner_dismissed: false,
         };
 
         match mode {
@@ -253,9 +262,11 @@ impl App {
                     app.start_compress_now(compress_now_paths);
                 }
             }
+            LaunchMode::Associate => {}
         }
 
-        if app.settings.update_check
+        if mode != LaunchMode::Associate
+            && app.settings.update_check
             && update::update_due(app.settings.last_update_check)
             && update::auto_check_available()
         {
@@ -2631,7 +2642,7 @@ impl App {
                     .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
                 );
-                let default_label = match shell::effective_zip_progid().as_deref() {
+                let default_label = match shell::effective_progid(".zip").as_deref() {
                     Some("Doleun_Zip.zip") => "Windows 기본 앱: Doleun_Zip",
                     Some("CompressedFolder") => "Windows 기본 앱: 탐색기(압축 폴더)",
                     Some(_) => "Windows 기본 앱: 다른 앱",
@@ -2649,7 +2660,7 @@ impl App {
                     )
                     .clicked()
                 {
-                    if let Err(error) = shell::open_default_apps_settings() {
+                    if let Err(error) = shell::open_default_app_picker() {
                         self.error = Some(error);
                     }
                 }
@@ -2707,12 +2718,163 @@ impl App {
         self.settings_open = open;
     }
 
+    fn association_enabled(&self, target: shell::AssociationTarget) -> bool {
+        match target.ext {
+            ".zip" => self.settings.zip_association,
+            _ => false,
+        }
+    }
+
+    fn association_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let mut confirm = false;
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::bg())
+                    .inner_margin(egui::Margin::symmetric(24, 20)),
+            )
+            .show(ui, |ui| {
+                ui.label(theme::strong("Doleun_Zip 파일 확장자 연결", theme::H3));
+                ui.add_space(6.0);
+                ui.label(
+                    egui::RichText::new("Doleun_Zip을 다음 확장자 파일을 여는 앱으로 등록합니다.")
+                        .font(theme::regular(theme::MENU))
+                        .color(theme::text_muted()),
+                );
+                ui.label(
+                    egui::RichText::new(
+                        "Windows 기본 앱은 안내에 따라 기본 앱 화면에서 직접 선택해야 바뀝니다.",
+                    )
+                    .font(theme::regular(theme::CAPTION))
+                    .color(theme::text_muted()),
+                );
+                ui.add_space(12.0);
+                ui.separator();
+                ui.add_space(10.0);
+                for (index, target) in shell::ASSOCIATION_TARGETS.iter().enumerate() {
+                    if let Some(selected) = self.association_selected.get_mut(index) {
+                        ui.checkbox(
+                            selected,
+                            egui::RichText::new(format!("{} ({})", target.label, target.ext))
+                                .font(theme::regular(theme::MENU)),
+                        );
+                    }
+                }
+                if let Some(error) = &self.error {
+                    ui.add_space(6.0);
+                    ui.colored_label(theme::danger(), error);
+                }
+                ui.add_space(12.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .add(egui::Button::new("확인").min_size(egui::vec2(84.0, 32.0)))
+                        .clicked()
+                    {
+                        confirm = true;
+                    }
+                });
+            });
+        if confirm {
+            match self.apply_associations() {
+                Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                Err(error) => self.error = Some(error),
+            }
+        }
+    }
+
+    fn apply_associations(&mut self) -> Result<(), String> {
+        let exe = std::env::current_exe()
+            .map_err(|error| format!("실행 파일 경로를 찾지 못했습니다: {error}"))?;
+        for (index, target) in shell::ASSOCIATION_TARGETS.iter().enumerate() {
+            let selected = self.association_selected.get(index).copied().unwrap_or(false);
+            if selected {
+                shell::register_association(*target, &exe)?;
+            } else {
+                shell::unregister_association(*target)?;
+            }
+            if target.ext == ".zip" {
+                self.settings.zip_association = selected;
+            }
+        }
+        self.settings.save();
+        Ok(())
+    }
+
+    fn association_banner(&mut self, ui: &mut egui::Ui) {
+        if self.association_banner_dismissed {
+            return;
+        }
+        let missing = shell::ASSOCIATION_TARGETS.iter().copied().find(|target| {
+            self.association_enabled(*target) && !target.is_default()
+        });
+        let Some(target) = missing else {
+            return;
+        };
+        let mut open = false;
+        let mut dismiss = false;
+        egui::Panel::top("association_banner")
+            .exact_size(38.0)
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::primary_soft())
+                    .inner_margin(egui::Margin::symmetric(12, 2)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal_centered(|ui| {
+                    let text = format!(
+                        "{} 파일의 기본 앱을 Doleun_Zip으로 변경하시겠습니까?",
+                        target.label
+                    );
+                    if ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new(text)
+                                    .font(theme::regular(theme::MENU))
+                                    .color(theme::primary()),
+                            )
+                            .frame(false),
+                        )
+                        .clicked()
+                    {
+                        open = true;
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    egui::RichText::new("✕")
+                                        .font(theme::regular(theme::MENU))
+                                        .color(theme::text_muted()),
+                                )
+                                .frame(false),
+                            )
+                            .clicked()
+                        {
+                            dismiss = true;
+                        }
+                    });
+                });
+            });
+        if open {
+            if let Err(error) = shell::open_default_app_picker() {
+                self.error = Some(error);
+            }
+        }
+        if dismiss {
+            self.association_banner_dismissed = true;
+        }
+    }
+
     fn compact_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         if !self.centered {
             if let Some(command) = egui::ViewportCommand::center_on_screen(ctx) {
                 ctx.send_viewport_cmd(command);
                 self.centered = true;
             }
+        }
+        if self.mode == LaunchMode::Associate {
+            self.association_ui(ui, ctx);
+            return;
         }
 
         if self.close_at.is_some() {
@@ -3037,6 +3199,7 @@ impl eframe::App for App {
         self.track_window(&ctx);
         self.update_window_title(&ctx);
         self.top_bar(ui);
+        self.association_banner(ui);
         self.status_bar(ui);
         self.central(ui);
         self.compress_window(&ctx);
