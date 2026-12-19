@@ -1,6 +1,6 @@
 {
-    "version":  "1.1.0",
-    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.1.0/Doleun_Zip-1.1.0-setup.exe?v=dcd27ec6",
-    "sha256":  "dcd27ec6804cc31e481668d7ac2e8db52f21d5a851ca8e332546849bd0c142d8",
-    "notes":  "암호 입력 창 Enter로 바로 풀기"
+    "version":  "1.2.0",
+    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.2.0/Doleun_Zip-1.2.0-setup.exe?v=d4283f3a",
+    "sha256":  "d4283f3af19464c9ddf2b54e38215b6181b9afa1f610d5105b7e748b63767874",
+    "notes":  "암호 걸린 ZIP 이름 변경·삭제 지원"
 }
