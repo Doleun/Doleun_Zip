@@ -2660,7 +2660,7 @@ impl App {
                     )
                     .clicked()
                 {
-                    if let Err(error) = shell::open_default_app_picker() {
+                    if let Err(error) = shell::open_default_app_picker(".zip") {
                         self.error = Some(error);
                     }
                 }
@@ -2856,7 +2856,7 @@ impl App {
                 });
             });
         if open {
-            if let Err(error) = shell::open_default_app_picker() {
+            if let Err(error) = shell::open_default_app_picker(target.ext) {
                 self.error = Some(error);
             }
         }

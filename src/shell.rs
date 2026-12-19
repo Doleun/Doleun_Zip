@@ -309,8 +309,42 @@ pub fn effective_progid(ext: &str) -> Option<String> {
     String::from_utf16(&buffer[..end]).ok()
 }
 
-pub fn open_default_app_picker() -> Result<(), String> {
-    open_uri("ms-settings:defaultapps?registeredAppUser=Doleun_Zip")
+pub fn open_default_app_picker(ext: &str) -> Result<(), String> {
+    #[repr(C)]
+    struct OpenAsInfo {
+        file: *const u16,
+        class: *const u16,
+        flags: u32,
+    }
+
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHOpenWithDialog(hwnd_parent: isize, info: *const OpenAsInfo) -> i32;
+    }
+
+    let temp = std::env::temp_dir().join(format!(
+        "Doleun_Zip-assoc-{}{}",
+        std::process::id(),
+        ext
+    ));
+    let _ = std::fs::write(&temp, []);
+    let file: Vec<u16> = temp
+        .to_string_lossy()
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let info = OpenAsInfo {
+        file: file.as_ptr(),
+        class: std::ptr::null(),
+        flags: 0x0000_0001 | 0x0000_0002,
+    };
+    let result = unsafe { SHOpenWithDialog(0, &info) };
+    let _ = std::fs::remove_file(&temp);
+    if result >= 0 {
+        Ok(())
+    } else {
+        open_uri("ms-settings:defaultapps")
+    }
 }
 
 fn open_uri(uri: &str) -> Result<(), String> {

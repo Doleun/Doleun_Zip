@@ -30,8 +30,9 @@ cargo build --release
 ## 확인
 
 - 설치 후 시작 메뉴와 바탕 화면 바로가기(선택) 확인
-- 설치 완료 화면에서 `닫기`를 누르면 `Doleun_Zip 파일 확장자 연결` 창(`--associate`)이 열린다. 체크한 확장자를 연결 프로그램으로 등록하고 설정을 저장한다.
-- `.zip` 기본 앱은 Windows 10/11의 `UserChoiceLatest` 보호 때문에 설치·앱이 강제로 바꾸지 않는다. 앱 설정의 `기본 앱 설정 열기` 또는 메인 창 상단 배너로 Windows 기본 앱 화면을 열어 사용자가 직접 고른다.
+- 설치 완료 화면에서 `파일 확장자 연결 설정` 체크를 확인하고 `마침`을 누르면 `Doleun_Zip 파일 확장자 연결` 창(`--associate`)이 열린다. 체크한 확장자를 연결 프로그램으로 등록하고 설정을 저장한다.
+- 앱 안의 자동 업데이트처럼 무음 설치(`/SILENT`)일 때는 연결 창 대신 설치 후 새 버전 앱을 다시 실행한다. 이때 기본 앱이 Doleun_Zip이 아니면 메인 창 상단 배너로 안내한다.
+- `.zip` 기본 앱은 Windows 10/11의 `UserChoiceLatest` 보호 때문에 설치·앱이 강제로 바꾸지 않는다. 앱 설정의 `기본 앱 설정 열기` 또는 메인 창 상단 배너로 Windows 기본 앱 선택 창을 열어 사용자가 직접 고른다.
 - 우클릭 메뉴는 기본으로 켜지고 앱 설정에서 끄고 켤 수 있다.
 - 제거 후 `HKCU\Software\Classes\Doleun_Zip.zip`,
   `HKCU\Software\Classes\Applications\doleun_zip.exe`,
