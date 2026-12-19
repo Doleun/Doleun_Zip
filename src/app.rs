@@ -2603,7 +2603,7 @@ impl App {
 
                 ui.add_space(8.0);
                 let mut association = self.settings.zip_association;
-                if ui.checkbox(&mut association, egui::RichText::new(".zip 파일 연결").font(theme::regular(theme::MENU))).changed() {
+                if ui.checkbox(&mut association, egui::RichText::new(".zip 연결 프로그램으로 등록").font(theme::regular(theme::MENU))).changed() {
                     let result = if association {
                         std::env::current_exe()
                             .map_err(|error| format!("실행 파일 경로를 찾지 못했습니다: {error}"))
@@ -2624,12 +2624,39 @@ impl App {
                 }
                 ui.label(
                     egui::RichText::new(if shell::is_zip_associated() {
-                        "현재 연결됨"
+                        "연결 프로그램 등록: 등록됨"
                     } else {
-                        "현재 연결 안 됨"
+                        "연결 프로그램 등록: 등록 안 됨"
                     })
                     .font(theme::regular(theme::CAPTION))
                     .color(theme::text_muted()),
+                );
+                let default_label = match shell::effective_zip_progid().as_deref() {
+                    Some("Doleun_Zip.zip") => "Windows 기본 앱: Doleun_Zip",
+                    Some("CompressedFolder") => "Windows 기본 앱: 탐색기(압축 폴더)",
+                    Some(_) => "Windows 기본 앱: 다른 앱",
+                    None => "Windows 기본 앱: 확인하지 못함",
+                };
+                ui.label(
+                    egui::RichText::new(default_label)
+                        .font(theme::regular(theme::CAPTION))
+                        .color(theme::text_muted()),
+                );
+                if ui
+                    .button(
+                        egui::RichText::new("기본 앱 설정 열기")
+                            .font(theme::regular(theme::MENU)),
+                    )
+                    .clicked()
+                {
+                    if let Err(error) = shell::open_default_apps_settings() {
+                        self.error = Some(error);
+                    }
+                }
+                ui.label(
+                    egui::RichText::new("Windows 기본 앱은 설정 화면에서 .zip을 Doleun_Zip으로 직접 선택해야 바뀝니다.")
+                        .font(theme::regular(theme::CAPTION))
+                        .color(theme::text_muted()),
                 );
 
                 ui.add_space(12.0);

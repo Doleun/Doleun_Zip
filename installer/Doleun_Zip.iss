@@ -28,6 +28,7 @@ Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "zipassoc"; Description: ".zip 파일을 Doleun_Zip으로 연결"; GroupDescription: "파일 연결:"; Flags: checkedonce
 
 [Files]
 Source: "..\target\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -48,3 +49,29 @@ Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden; RunOnceId
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{userappdata}\Doleun_Zip"
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  SettingsDir: String;
+  SettingsPath: String;
+  ResultCode: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    SettingsDir := ExpandConstant('{userappdata}\Doleun_Zip');
+    SettingsPath := SettingsDir + '\settings.json';
+    if not FileExists(SettingsPath) then
+    begin
+      if IsTaskSelected('zipassoc') then
+      begin
+        Exec(ExpandConstant('{app}\{#MyAppExeName}'), '--register-zip', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+      end
+      else
+      begin
+        ForceDirectories(SettingsDir);
+        SaveStringToFile(SettingsPath, '{"schema_version":1,"zip_association":false}', False);
+      end;
+    end;
+  end;
+end;

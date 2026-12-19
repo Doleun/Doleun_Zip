@@ -160,6 +160,73 @@ pub fn is_zip_associated() -> bool {
         .is_ok()
 }
 
+pub fn effective_zip_progid() -> Option<String> {
+    #[link(name = "shlwapi")]
+    unsafe extern "system" {
+        fn AssocQueryStringW(
+            flags: u32,
+            str: i32,
+            assoc: *const u16,
+            extra: *const u16,
+            out: *mut u16,
+            out_len: *mut u32,
+        ) -> i32;
+    }
+
+    const ASSOCF_NONE: u32 = 0;
+    const ASSOCSTR_PROGID: i32 = 20;
+    let assoc: Vec<u16> = ".zip\0".encode_utf16().collect();
+    let mut len: u32 = 512;
+    let mut buffer = vec![0u16; len as usize];
+    let result = unsafe {
+        AssocQueryStringW(
+            ASSOCF_NONE,
+            ASSOCSTR_PROGID,
+            assoc.as_ptr(),
+            std::ptr::null(),
+            buffer.as_mut_ptr(),
+            &mut len,
+        )
+    };
+    if result != 0 {
+        return None;
+    }
+    let end = buffer.iter().position(|&value| value == 0).unwrap_or(buffer.len());
+    String::from_utf16(&buffer[..end]).ok()
+}
+
+pub fn open_default_apps_settings() -> Result<(), String> {
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn ShellExecuteW(
+            hwnd: isize,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show: i32,
+        ) -> isize;
+    }
+
+    let operation: Vec<u16> = "open\0".encode_utf16().collect();
+    let file: Vec<u16> = "ms-settings:defaultapps\0".encode_utf16().collect();
+    let result = unsafe {
+        ShellExecuteW(
+            0,
+            operation.as_ptr(),
+            file.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        )
+    };
+    if result > 32 {
+        Ok(())
+    } else {
+        Err("Windows 기본 앱 설정을 열지 못했습니다.".to_string())
+    }
+}
+
 fn notify_shell_changed() {
     const SHCNE_ASSOCCHANGED: i32 = 0x0800_0000;
     const SHCNF_IDLIST: u32 = 0x0000;

@@ -27,6 +27,13 @@ fn main() -> eframe::Result {
         return Ok(());
     }
 
+    if first.as_deref() == Some(std::ffi::OsStr::new("--register-zip")) {
+        if let Ok(exe) = std::env::current_exe() {
+            let _ = shell::register_zip_association(&exe);
+        }
+        return Ok(());
+    }
+
     if first.as_deref() == Some(std::ffi::OsStr::new("--compress-now")) {
         let mut quiet = false;
         let mut paths = Vec::new();
