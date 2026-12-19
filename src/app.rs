@@ -2259,11 +2259,16 @@ impl App {
                 } else {
                     ui.label("암호가 걸린 압축 파일입니다. 암호를 입력해 주세요.");
                 }
-                ui.add(
+                let password_input = ui.add(
                     egui::TextEdit::singleline(&mut self.password.password)
                         .password(true)
                         .desired_width(300.0),
                 );
+                if password_input.lost_focus()
+                    && ui.input(|input| input.key_pressed(egui::Key::Enter))
+                {
+                    apply = true;
+                }
                 if let Some(error) = &self.password.error {
                     ui.colored_label(theme::danger(), error);
                 }

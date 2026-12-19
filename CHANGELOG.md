@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 암호 입력 창에서 Enter를 누르면 바로 열기·풀기 실행.
+
 ### Changed
 
 - `QA_CHECKLIST.md`를 HQ 새 형식(섹션-번호 ID, 번호 단계)으로 정리.
