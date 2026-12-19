@@ -1076,18 +1076,32 @@ fn part_path(base: &Path, index: u32) -> PathBuf {
     }
 }
 
-pub fn delete_entries(archive: &Path, indices: &[usize]) -> Result<(), String> {
-    rewrite(archive, indices, None)
+pub fn delete_entries(
+    archive: &Path,
+    indices: &[usize],
+    password: Option<&str>,
+) -> Result<(), String> {
+    rewrite(archive, indices, None, password)
 }
 
-pub fn rename_entry(archive: &Path, index: usize, new_name: &str) -> Result<(), String> {
+pub fn rename_entry(
+    archive: &Path,
+    index: usize,
+    new_name: &str,
+    password: Option<&str>,
+) -> Result<(), String> {
     if safe_relative_path(new_name).is_none() {
         return Err("새 이름이 올바르지 않습니다.".to_string());
     }
-    rewrite(archive, &[], Some((index, new_name)))
+    rewrite(archive, &[], Some((index, new_name)), password)
 }
 
-fn rewrite(archive: &Path, delete: &[usize], rename: Option<(usize, &str)>) -> Result<(), String> {
+fn rewrite(
+    archive: &Path,
+    delete: &[usize],
+    rename: Option<(usize, &str)>,
+    password: Option<&str>,
+) -> Result<(), String> {
     let extension = archive
         .extension()
         .and_then(|extension| extension.to_str())
@@ -1115,6 +1129,29 @@ fn rewrite(archive: &Path, delete: &[usize], rename: Option<(usize, &str)>) -> R
             .map_err(|error| format!("ZIP 파일을 열지 못했습니다: {error}"))?;
         let mut reader = zip::ZipArchive::new(input)
             .map_err(|error| format!("ZIP을 읽지 못했습니다: {error}"))?;
+        let encrypted_index = {
+            let mut found = None;
+            for index in 0..reader.len() {
+                let entry = reader
+                    .by_index_data(index)
+                    .map_err(|error| format!("ZIP 항목을 읽지 못했습니다: {error}"))?;
+                if entry.encrypted() {
+                    found = Some(index);
+                    break;
+                }
+            }
+            found
+        };
+        if let Some(index) = encrypted_index {
+            let Some(password) = password else {
+                return Err("암호가 필요합니다.".to_string());
+            };
+            let mut entry = reader
+                .by_index_decrypt(index, password.as_bytes())
+                .map_err(|_| "암호가 올바르지 않습니다.".to_string())?;
+            io::copy(&mut entry, &mut io::sink())
+                .map_err(|_| "암호가 올바르지 않습니다.".to_string())?;
+        }
         let output = fs::File::create(&temp)
             .map_err(|error| format!("임시 ZIP을 만들지 못했습니다: {error}"))?;
         let mut writer = zip::ZipWriter::new(output);
@@ -1124,7 +1161,7 @@ fn rewrite(archive: &Path, delete: &[usize], rename: Option<(usize, &str)>) -> R
                 continue;
             }
             let entry = reader
-                .by_index(index)
+                .by_index_raw(index)
                 .map_err(|error| format!("ZIP 항목을 읽지 못했습니다: {error}"))?;
 
             if let Some((rename_index, new_name)) = rename {
@@ -1334,7 +1371,7 @@ mod tests {
             .iter()
             .position(|entry| entry.name == "첫 번째.txt")
             .unwrap();
-        delete_entries(&archive, &[first_index]).unwrap();
+        delete_entries(&archive, &[first_index], None).unwrap();
         let entries = list(&archive).unwrap();
         assert!(!entries.iter().any(|entry| entry.name == "첫 번째.txt"));
 
@@ -1342,9 +1379,78 @@ mod tests {
             .iter()
             .position(|entry| entry.name == "두 번째.txt")
             .unwrap();
-        rename_entry(&archive, second_index, "새 이름.txt").unwrap();
+        rename_entry(&archive, second_index, "새 이름.txt", None).unwrap();
         let entries = list(&archive).unwrap();
         assert!(entries.iter().any(|entry| entry.name == "새 이름.txt"));
+
+        fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
+    fn delete_and_rename_encrypted_entries() {
+        let base = temp_dir();
+        let source = base.join("src");
+        fs::create_dir_all(&source).unwrap();
+        let first = source.join("첫 번째.txt");
+        let second = source.join("두 번째.txt");
+        fs::write(&first, "first secret").unwrap();
+        fs::write(&second, "second secret").unwrap();
+
+        let archive = base.join("secret.zip");
+        let task = start_compress(
+            vec![first, second],
+            archive.clone(),
+            CompressOptions {
+                password: Some("비밀 123".to_string()),
+                split_mb: None,
+                level: CompressionLevel::Normal,
+            },
+        );
+        wait_for(&task).expect("compress encrypted");
+        let entries = list(&archive).unwrap();
+        assert!(entries.iter().all(|entry| entry.encrypted));
+
+        let first_index = entries
+            .iter()
+            .position(|entry| entry.name == "첫 번째.txt")
+            .unwrap();
+        assert!(rename_entry(&archive, first_index, "바뀐 이름.txt", None)
+            .unwrap_err()
+            .contains("암호"));
+        assert_eq!(
+            rename_entry(&archive, first_index, "바뀐 이름.txt", Some("틀린 암호")).unwrap_err(),
+            "암호가 올바르지 않습니다."
+        );
+        rename_entry(&archive, first_index, "바뀐 이름.txt", Some("비밀 123")).unwrap();
+
+        let entries = list(&archive).unwrap();
+        assert!(entries.iter().any(|entry| entry.name == "바뀐 이름.txt"));
+        assert!(!entries.iter().any(|entry| entry.name == "첫 번째.txt"));
+        let second_index = entries
+            .iter()
+            .position(|entry| entry.name == "두 번째.txt")
+            .unwrap();
+        delete_entries(&archive, &[second_index], Some("비밀 123")).unwrap();
+
+        let entries = list(&archive).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "바뀐 이름.txt");
+        assert!(entries[0].encrypted);
+
+        let out = base.join("out");
+        let task = start_extract(archive.clone(), out.clone(), None, None);
+        assert!(wait_for(&task).is_err());
+        let task = start_extract(
+            archive.clone(),
+            out.clone(),
+            None,
+            Some("비밀 123".to_string()),
+        );
+        wait_for(&task).expect("extract encrypted after edit");
+        assert_eq!(
+            fs::read_to_string(out.join("바뀐 이름.txt")).unwrap(),
+            "first secret"
+        );
 
         fs::remove_dir_all(base).unwrap();
     }

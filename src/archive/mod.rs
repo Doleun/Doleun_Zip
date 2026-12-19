@@ -37,18 +37,27 @@ pub fn start_extract(
     }
 }
 
-pub fn delete_entries(archive: &Path, indices: &[usize]) -> Result<(), String> {
+pub fn delete_entries(
+    archive: &Path,
+    indices: &[usize],
+    password: Option<&str>,
+) -> Result<(), String> {
     if extension(archive) != "zip" {
         return Err("내부 편집은 ZIP에서만 지원합니다.".to_string());
     }
-    zip_archive::delete_entries(archive, indices)
+    zip_archive::delete_entries(archive, indices, password)
 }
 
-pub fn rename_entry(archive: &Path, index: usize, new_name: &str) -> Result<(), String> {
+pub fn rename_entry(
+    archive: &Path,
+    index: usize,
+    new_name: &str,
+    password: Option<&str>,
+) -> Result<(), String> {
     if extension(archive) != "zip" {
         return Err("내부 편집은 ZIP에서만 지원합니다.".to_string());
     }
-    zip_archive::rename_entry(archive, index, new_name)
+    zip_archive::rename_entry(archive, index, new_name, password)
 }
 
 fn extension(path: &Path) -> String {

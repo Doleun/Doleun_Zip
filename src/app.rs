@@ -79,6 +79,11 @@ enum ExtractScope {
     All,
     Selected(Vec<usize>),
     ViewImage(usize),
+    Rename {
+        entry_index: usize,
+        new_name: String,
+    },
+    Delete(Vec<usize>),
 }
 
 #[derive(Default)]
@@ -400,6 +405,10 @@ impl App {
         self.expanded.clear();
         self.expanded
             .extend(browse::ancestors(&self.current_folder));
+    }
+
+    fn archive_has_encrypted_entries(&self) -> bool {
+        self.entries.iter().any(|entry| entry.encrypted)
     }
 
     fn start_extract(&mut self, selected_only: bool) {
@@ -966,7 +975,7 @@ impl App {
             return;
         }
 
-        let Some(archive_path) = self.archive.clone() else {
+        if self.archive.is_none() {
             self.inline_rename = Some(InlineRename {
                 entry_index: rename.entry_index,
                 text: rename.text,
@@ -974,30 +983,56 @@ impl App {
                 had_focus: false,
             });
             return;
-        };
-        match archive::rename_entry(&archive_path, index, &new_name) {
-            Ok(()) => {
-                self.refresh_archive();
-                if let Some(position) = self
-                    .entries
-                    .iter()
-                    .position(|entry| normalize_name(&entry.name) == normalize_name(&new_name))
-                {
-                    self.selected = Some(position);
-                }
-                self.status = "이름을 바꿨습니다.".to_string();
-                self.error = None;
-            }
+        }
+        let password = self.archive_password.clone();
+        if self.archive_has_encrypted_entries() && password.is_none() {
+            self.password = PasswordDialog {
+                open: true,
+                password: String::new(),
+                error: None,
+                scope: Some(ExtractScope::Rename {
+                    entry_index: index,
+                    new_name,
+                }),
+                open_path: None,
+            };
+            return;
+        }
+        match self.perform_rename(index, &new_name, password.as_deref()) {
+            Ok(()) => {}
             Err(error) => {
                 self.error = Some(error);
                 self.inline_rename = Some(InlineRename {
-                entry_index: rename.entry_index,
-                text: rename.text,
-                focus_requested: true,
-                had_focus: false,
-            });
+                    entry_index: rename.entry_index,
+                    text: rename.text,
+                    focus_requested: true,
+                    had_focus: false,
+                });
             }
         }
+    }
+
+    fn perform_rename(
+        &mut self,
+        index: usize,
+        new_name: &str,
+        password: Option<&str>,
+    ) -> Result<(), String> {
+        let Some(archive_path) = self.archive.clone() else {
+            return Ok(());
+        };
+        archive::rename_entry(&archive_path, index, new_name, password)?;
+        self.refresh_archive();
+        if let Some(position) = self
+            .entries
+            .iter()
+            .position(|entry| normalize_name(&entry.name) == normalize_name(new_name))
+        {
+            self.selected = Some(position);
+        }
+        self.status = "이름을 바꿨습니다.".to_string();
+        self.error = None;
+        Ok(())
     }
 
     fn cancel_inline_rename(&mut self) {
@@ -1072,18 +1107,40 @@ impl App {
         } else {
             self.selected_files.iter().copied().collect::<Vec<_>>()
         };
+        let password = self.archive_password.clone();
+        if self.archive_has_encrypted_entries() && password.is_none() {
+            self.delete_confirm = false;
+            self.password = PasswordDialog {
+                open: true,
+                password: String::new(),
+                error: None,
+                scope: Some(ExtractScope::Delete(indices)),
+                open_path: None,
+            };
+            return;
+        }
 
-        match archive::delete_entries(&archive_path, &indices) {
-            Ok(()) => {
-                self.refresh_archive();
-                self.status = "ZIP에서 삭제했습니다.".to_string();
-                self.delete_confirm = false;
-            }
+        match self.perform_delete(&archive_path, &indices, password.as_deref()) {
+            Ok(()) => {}
             Err(error) => {
                 self.error = Some(error);
                 self.delete_confirm = false;
             }
         }
+    }
+
+    fn perform_delete(
+        &mut self,
+        archive_path: &Path,
+        indices: &[usize],
+        password: Option<&str>,
+    ) -> Result<(), String> {
+        archive::delete_entries(archive_path, indices, password)?;
+        self.refresh_archive();
+        self.status = "ZIP에서 삭제했습니다.".to_string();
+        self.delete_confirm = false;
+        self.error = None;
+        Ok(())
     }
 
     fn top_bar(&mut self, ui: &mut egui::Ui) {
@@ -2244,8 +2301,19 @@ impl App {
         let mut open = self.password.open;
         let mut apply = false;
         let mut cancel = false;
+        let editing = matches!(
+            &self.password.scope,
+            Some(ExtractScope::Rename { .. } | ExtractScope::Delete(_))
+        );
         let opening = self.password.open_path.is_some()
             || matches!(&self.password.scope, Some(ExtractScope::ViewImage(_)));
+        let confirm_label = if opening {
+            "열기"
+        } else if editing {
+            "확인"
+        } else {
+            "풀기"
+        };
 
         egui::Window::new("암호 입력")
             .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
@@ -2280,7 +2348,7 @@ impl App {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui
                             .add(
-                                egui::Button::new(if opening { "열기" } else { "풀기" })
+                                egui::Button::new(confirm_label)
                                     .min_size(egui::vec2(72.0, 32.0)),
                             )
                             .clicked()
@@ -2316,15 +2384,69 @@ impl App {
                 }
             } else if let Some(scope) = self.password.scope.take() {
                 let password = self.password.password.clone();
-                self.password = PasswordDialog::default();
                 match scope {
-                    ExtractScope::All => self.start_extract_with(None, Some(password)),
+                    ExtractScope::All => {
+                        self.password = PasswordDialog::default();
+                        self.start_extract_with(None, Some(password));
+                    }
                     ExtractScope::Selected(indices) => {
-                        self.start_extract_with(Some(indices), Some(password))
+                        self.password = PasswordDialog::default();
+                        self.start_extract_with(Some(indices), Some(password));
                     }
                     ExtractScope::ViewImage(entry_index) => {
+                        self.password = PasswordDialog::default();
                         self.archive_password = Some(password);
                         self.open_viewer(entry_index, ctx);
+                    }
+                    ExtractScope::Rename {
+                        entry_index,
+                        new_name,
+                    } => match self.perform_rename(entry_index, &new_name, Some(&password)) {
+                        Ok(()) => {
+                            self.archive_password = Some(password);
+                            self.password = PasswordDialog::default();
+                        }
+                        Err(error) if is_password_error(&error) => {
+                            self.password = PasswordDialog {
+                                open: true,
+                                password: String::new(),
+                                error: Some(error),
+                                scope: Some(ExtractScope::Rename {
+                                    entry_index,
+                                    new_name,
+                                }),
+                                open_path: None,
+                            };
+                        }
+                        Err(error) => {
+                            self.password = PasswordDialog::default();
+                            self.error = Some(error);
+                        }
+                    },
+                    ExtractScope::Delete(indices) => {
+                        let Some(archive_path) = self.archive.clone() else {
+                            self.password = PasswordDialog::default();
+                            return;
+                        };
+                        match self.perform_delete(&archive_path, &indices, Some(&password)) {
+                            Ok(()) => {
+                                self.archive_password = Some(password);
+                                self.password = PasswordDialog::default();
+                            }
+                            Err(error) if is_password_error(&error) => {
+                                self.password = PasswordDialog {
+                                    open: true,
+                                    password: String::new(),
+                                    error: Some(error),
+                                    scope: Some(ExtractScope::Delete(indices)),
+                                    open_path: None,
+                                };
+                            }
+                            Err(error) => {
+                                self.password = PasswordDialog::default();
+                                self.error = Some(error);
+                            }
+                        }
                     }
                 }
             }
