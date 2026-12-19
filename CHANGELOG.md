@@ -2,10 +2,11 @@
 
 모든 주요 변경을 기록한다. 날짜는 `YYYY-MM-DD`.
 
-## [Unreleased]
+## [1.0.2] - 2026-12-19
 
 ### Changed
 
+- 저장소 주소를 `https://github.com/DoleunDev/Doleun_Zip`로 이전(앱 정보 창·자동 업데이트·릴리스 링크).
 - `scripts/release.ps1`: `VERSION`을 원본으로 `Cargo.toml` `version`·`installer\Doleun_Zip.iss` `MyAppVersion`을 동기화·검증하고 `latest.json`을 채운다.
 - 검사기(DESIGN.md 옛 이름 참조) 수정.
 - `scripts/release.ps1`: 새 설치파일 확인 후 다른 버전 설치파일을 지워 `dist`에 최신만 남긴다.
