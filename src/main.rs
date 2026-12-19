@@ -117,12 +117,17 @@ fn main() -> eframe::Result {
         ),
         Some(path) => {
             let path = PathBuf::from(path);
-            (
-                path.is_file().then_some(path),
-                Vec::new(),
-                Vec::new(),
-                LaunchMode::Normal,
-            )
+            if is_association_marker(&path) {
+                let _ = std::fs::remove_file(&path);
+                (None, Vec::new(), Vec::new(), LaunchMode::Normal)
+            } else {
+                (
+                    path.is_file().then_some(path),
+                    Vec::new(),
+                    Vec::new(),
+                    LaunchMode::Normal,
+                )
+            }
         }
         None => (None, Vec::new(), Vec::new(), LaunchMode::Normal),
     };
@@ -223,4 +228,28 @@ fn show_error(error: String) {
         .set_description(error)
         .set_level(rfd::MessageLevel::Error)
         .show();
+}
+
+fn is_association_marker(path: &std::path::Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.starts_with("Doleun_Zip-assoc-") && name.ends_with(".zip"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recognizes_association_marker() {
+        assert!(is_association_marker(std::path::Path::new(
+            r"C:\Temp\Doleun_Zip-assoc-123.zip"
+        )));
+        assert!(!is_association_marker(std::path::Path::new(
+            r"C:\Temp\report.zip"
+        )));
+        assert!(!is_association_marker(std::path::Path::new(
+            r"C:\Temp\Doleun_Zip-assoc-123.7z"
+        )));
+    }
 }

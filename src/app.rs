@@ -2776,7 +2776,10 @@ impl App {
             });
         if confirm {
             match self.apply_associations() {
-                Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                Ok(()) => match launch_main_app() {
+                    Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                    Err(error) => self.error = Some(error),
+                },
                 Err(error) => self.error = Some(error),
             }
         }
@@ -3213,6 +3216,15 @@ impl eframe::App for App {
 
 fn is_password_error(error: &str) -> bool {
     error.contains("암호") || error.to_ascii_lowercase().contains("password")
+}
+
+fn launch_main_app() -> Result<(), String> {
+    let exe = std::env::current_exe()
+        .map_err(|error| format!("실행 파일 경로를 찾지 못했습니다: {error}"))?;
+    std::process::Command::new(exe)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| format!("Doleun_Zip을 실행하지 못했습니다: {error}"))
 }
 
 fn theme_label(mode: ThemeMode) -> &'static str {

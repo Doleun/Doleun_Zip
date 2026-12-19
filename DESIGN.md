@@ -148,7 +148,8 @@
   - `--compress-now --quiet`는 테스트·자동화용으로 창 없이 동작한다.
   - 메인 앱이 실행 중이어도 우클릭 **풀기**는 자체 상태창에서 처리한다. 여러 개를 선택하면 소켓으로 모아 창 하나에서 순서대로 푼다. (압축 대화상자는 메인 앱이 실행 중이면 그 창에서, 아니면 작은 옵션 창에서 연다)
 - 설치 완료 화면에서 닫기를 누르면 `Doleun_Zip.exe --associate`로 `파일 확장자 연결` 창을 띄운다. 지원 확장자 목록(`shell::ASSOCIATION_TARGETS`, 현재 `.zip`)을 체크박스로 보여주고 확인하면 선택한 확장자를 연결 프로그램으로 등록하거나 해제한다. 나중에 지원 확장자를 늘리면 이 목록에 추가한다.
-- Windows 10/11은 기본 앱을 `UserChoiceLatest`로 보호하므로 앱이 기본 앱을 강제로 바꾸지 않는다. 앱 설정의 `기본 앱 설정 열기`와 상단 배너는 Windows 공식 기본 앱 선택 창(`SHOpenWithDialog`)을 열어 사용자가 `.zip`을 직접 고르게 하고, 실패하면 Windows 기본 앱 설정 페이지를 연다. 이를 위해 `HKCU\Software\RegisteredApplications`와 `HKCU\Software\Doleun_Zip\Capabilities\FileAssociations`를 등록한다.
+- Windows 10/11은 기본 앱을 `UserChoiceLatest`로 보호하므로 앱이 기본 앱을 강제로 바꾸지 않는다. 앱 설정의 `기본 앱 설정 열기`와 상단 배너는 셸의 `openas` 명령으로 Windows의 `이 .zip 파일을 열 앱 선택` 창을 열어 사용자가 `.zip`을 직접 고르게 하고, 실패하면 Windows 기본 앱 설정 페이지를 연다. 이를 위해 `HKCU\Software\RegisteredApplications`와 `HKCU\Software\Doleun_Zip\Capabilities\FileAssociations`를 등록한다.
+- 기본 앱 선택 창에는 임시 `.zip` 마커 파일을 넘기며, Windows가 마커로 Doleun_Zip을 실행하면 마커를 열지 않고 메인 창만 연다. 전체 연결 창에서 확인을 누르면 메인 앱도 자동으로 실행한다.
 - 압축은 **4MB 블록을 여러 스레드로 병렬 처리**한다. 비밀번호(AES)·4GB 초과·65,535개 초과는 기존 순차 경로로 자동 대체.
 - 등록/해제는 앱 설정에서 토글한다.
 - **COM 셸 확장 DLL을 만들지 않는다.**

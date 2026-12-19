@@ -310,44 +310,26 @@ pub fn effective_progid(ext: &str) -> Option<String> {
 }
 
 pub fn open_default_app_picker(ext: &str) -> Result<(), String> {
-    #[repr(C)]
-    struct OpenAsInfo {
-        file: *const u16,
-        class: *const u16,
-        flags: u32,
-    }
-
-    #[link(name = "shell32")]
-    unsafe extern "system" {
-        fn SHOpenWithDialog(hwnd_parent: isize, info: *const OpenAsInfo) -> i32;
-    }
-
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
     let temp = std::env::temp_dir().join(format!(
-        "Doleun_Zip-assoc-{}{}",
+        "Doleun_Zip-assoc-{}-{unique}{}",
         std::process::id(),
         ext
     ));
     let _ = std::fs::write(&temp, []);
-    let file: Vec<u16> = temp
-        .to_string_lossy()
-        .encode_utf16()
-        .chain(std::iter::once(0))
-        .collect();
-    let info = OpenAsInfo {
-        file: file.as_ptr(),
-        class: std::ptr::null(),
-        flags: 0x0000_0001 | 0x0000_0002,
-    };
-    let result = unsafe { SHOpenWithDialog(0, &info) };
+    let result = shell_execute("openas", &temp.to_string_lossy());
     let _ = std::fs::remove_file(&temp);
-    if result >= 0 {
-        Ok(())
-    } else {
-        open_uri("ms-settings:defaultapps")
-    }
+    result.or_else(|_| open_uri("ms-settings:defaultapps"))
 }
 
 fn open_uri(uri: &str) -> Result<(), String> {
+    shell_execute("open", uri)
+}
+
+fn shell_execute(operation: &str, target: &str) -> Result<(), String> {
     #[link(name = "shell32")]
     unsafe extern "system" {
         fn ShellExecuteW(
@@ -360,8 +342,8 @@ fn open_uri(uri: &str) -> Result<(), String> {
         ) -> isize;
     }
 
-    let operation: Vec<u16> = "open\0".encode_utf16().collect();
-    let file: Vec<u16> = format!("{uri}\0").encode_utf16().collect();
+    let operation: Vec<u16> = format!("{operation}\0").encode_utf16().collect();
+    let file: Vec<u16> = format!("{target}\0").encode_utf16().collect();
     let result = unsafe {
         ShellExecuteW(
             0,
