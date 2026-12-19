@@ -1,5 +1,5 @@
 ﻿#define MyAppName "Doleun_Zip"
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.4.0"
 #define MyAppPublisher "Doleun"
 #define MyAppExeName "doleun_zip.exe"
 
@@ -63,7 +63,7 @@ begin
     SettingsPath := SettingsDir + '\settings.json';
     if not FileExists(SettingsPath) then
     begin
-      if IsTaskSelected('zipassoc') then
+      if WizardIsTaskSelected('zipassoc') then
       begin
         Exec(ExpandConstant('{app}\{#MyAppExeName}'), '--register-zip', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
       end
