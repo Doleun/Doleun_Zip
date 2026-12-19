@@ -1,6 +1,6 @@
 {
-    "version":  "1.0.2",
-    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.0.2/Doleun_Zip-1.0.2-setup.exe?v=aad86e50",
-    "sha256":  "aad86e50de252523946d1a268d0d0ef8343db5915e317cebeb5f3fad12fd94c5",
-    "notes":  "저장소 주소 이전 및 문서·릴리스 도구 정리"
+    "version":  "1.1.0",
+    "url":  "https://github.com/DoleunDev/Doleun_Zip/releases/download/v1.1.0/Doleun_Zip-1.1.0-setup.exe?v=dcd27ec6",
+    "sha256":  "dcd27ec6804cc31e481668d7ac2e8db52f21d5a851ca8e332546849bd0c142d8",
+    "notes":  "암호 입력 창 Enter로 바로 풀기"
 }
