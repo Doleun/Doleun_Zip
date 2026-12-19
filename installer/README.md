@@ -38,7 +38,7 @@ cargo build --release
 
 ## 업데이트 릴리스
 
-앱은 `https://raw.githubusercontent.com/Doleun/Doleun_Zip/main/latest.json`을 확인한다.
+앱은 `https://raw.githubusercontent.com/DoleunDev/Doleun_Zip/main/latest.json`을 확인한다.
 새 버전을 낼 때는:
 
 1. `CHANGELOG.md` `[Unreleased]`에 변경을 적고 `VERSION`만 고친다. (`Cargo.toml`·`installer\Doleun_Zip.iss`은 수동으로 고치지 않는다)

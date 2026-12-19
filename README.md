@@ -31,7 +31,7 @@ cargo build --release
 
 ## 업데이트
 
-- 확인: `https://raw.githubusercontent.com/Doleun/Doleun_Zip/main/latest.json`
+- 확인: `https://raw.githubusercontent.com/DoleunDev/Doleun_Zip/main/latest.json`
 - 릴리스:
   1. `CHANGELOG.md` `[Unreleased]`에 변경을 적고 `VERSION`만 고친다. (`Cargo.toml`·`installer\Doleun_Zip.iss`은 수동으로 고치지 않는다)
   2. "릴리스해"라고 요청하면 `scripts\release.ps1`이 `Cargo.toml`·`installer\Doleun_Zip.iss`·`latest.json`을 `VERSION` 값으로 채운다.
